@@ -1,5 +1,5 @@
-import { Password } from '../../classes/password/password';
-import { TauriInvokeError, TauriInterlayer } from '../tauri-interlayer/tauri-interlayer';
+import { Password } from '../../classes/password/password.js';
+import { TauriInvokeError, TauriInterlayer } from '../tauri-interlayer/tauri-interlayer.js';
 
 export interface TauriInvokePassword {
   site: string;
@@ -15,8 +15,8 @@ export class ListPasswordsError extends Error {
 }
 
 export class SavePasswordsError extends Error {
-  public static fromTauriInvokeError(tauriInvokeError: TauriInvokeError): ListPasswordsError {
-    return new ListPasswordsError(tauriInvokeError.message);
+  public static fromTauriInvokeError(tauriInvokeError: TauriInvokeError): SavePasswordsError {
+    return new SavePasswordsError(tauriInvokeError.message);
   }
 }
 
@@ -42,7 +42,7 @@ export class PasswordApi {
     const result = await this.tauri.invoke<void>('save_passwords', { masterPassword, passwords });
 
     if (result instanceof TauriInvokeError) {
-      return ListPasswordsError.fromTauriInvokeError(result);
+      return SavePasswordsError.fromTauriInvokeError(result);
     }
   }
 

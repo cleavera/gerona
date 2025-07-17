@@ -1,8 +1,9 @@
 import * as assert from 'node:assert';
 import { beforeEach, describe, test } from 'node:test';
-import { PasswordMock } from '../../classes/password/password.mock';
-import { TauriInterlayerMock } from '../tauri-interlayer/tauri-interlayer.mock';
-import { ListPasswordsError, PasswordApi, SavePasswordsError } from './password-api';
+import { PasswordMock } from '../../classes/password/password.mock.js';
+import { TauriInvokeError } from '../tauri-interlayer/tauri-interlayer.js';
+import { TauriInterlayerMock } from '../tauri-interlayer/tauri-interlayer.mock.js';
+import { ListPasswordsError, PasswordApi, SavePasswordsError } from './password-api.js';
 
 describe('PasswordApi', () => {
   let mockTauri: TauriInterlayerMock;
@@ -23,13 +24,13 @@ describe('PasswordApi', () => {
 
       const result = await passwordApi.listPasswords('masterPass');
 
-      assert.strictEqual(result, mockPasswords);
+      assert.deepEqual(result, mockPasswords);
       assert.strictEqual(mockTauri.invoke.calls.length, 1);
       assert.deepStrictEqual(mockTauri.invoke.calls[0], ['list_passwords', { masterPassword: 'masterPass' }]);
     });
 
     test('should return ListPasswordsError on invoke error', async () => {
-      const mockError: Error = new Error('Failed to list');
+      const mockError: TauriInvokeError = new TauriInvokeError('Failed to list');
       mockTauri.invoke.resolves(mockError);
 
       const result = await passwordApi.listPasswords('masterPass');
@@ -55,7 +56,7 @@ describe('PasswordApi', () => {
     });
 
     test('should return SavePasswordsError on invoke error', async () => {
-      const mockError: Error = new Error('Failed to save');
+      const mockError: TauriInvokeError = new TauriInvokeError('Failed to save');
       mockTauri.invoke.resolves(mockError);
 
       const result = await passwordApi.savePasswords('masterPass', []);
