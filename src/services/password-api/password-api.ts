@@ -20,7 +20,7 @@ export class PasswordApi {
     this.tauri = tauriInterlayer;
   }
 
-  async listPasswords(masterPassword: string): Promise<Password[] | ListPasswordsError> {
+  public async listPasswords(masterPassword: string): Promise<Array<Password> | ListPasswordsError> {
     const result = await this.tauri.invoke<Array<Password>>('list_passwords', { masterPassword });
 
     if (result instanceof TauriInvokeError) {
@@ -30,7 +30,7 @@ export class PasswordApi {
     return result;
   }
 
-  async savePasswords(masterPassword: string, passwords: Password[]): Promise<void | SavePasswordsError> {
+  public async savePasswords(masterPassword: string, passwords: Array<Password>): Promise<void | SavePasswordsError> {
     const result = await this.tauri.invoke('save_passwords', { masterPassword, passwords });
 
     if (result instanceof TauriInvokeError) {
@@ -39,4 +39,3 @@ export class PasswordApi {
   }
 }
 
-export const passwordApi = new PasswordApi(new TauriInvokeInterlayer());
