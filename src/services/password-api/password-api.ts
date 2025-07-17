@@ -1,5 +1,5 @@
 import { Password } from '../../classes/password/password';
-import { TauriInvokeError, TauriInvokeInterlayer } from '../tauri-interlayer/tauri-interlayer';
+import { TauriInvokeError, TauriInterlayer } from '../tauri-interlayer/tauri-interlayer';
 
 export interface TauriInvokePassword {
   site: string;
@@ -22,9 +22,9 @@ export class SavePasswordsError extends Error {
 
 export class PasswordApi {
   static #instance: PasswordApi | null = null;
-  private tauri: TauriInvokeInterlayer;
+  private tauri: TauriInterlayer;
 
-  constructor(tauriInterlayer: TauriInvokeInterlayer) {
+  constructor(tauriInterlayer: TauriInterlayer) {
     this.tauri = tauriInterlayer;
   }
 
@@ -48,7 +48,7 @@ export class PasswordApi {
 
   public static instance(): PasswordApi {
     if (this.#instance === null) {
-      this.#instance = new PasswordApi(TauriInvokeInterlayer.instance());
+      this.#instance = new PasswordApi(TauriInterlayer.instance());
     }
 
     return this.#instance;

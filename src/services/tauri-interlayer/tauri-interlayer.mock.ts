@@ -1,6 +1,6 @@
 import { asyncSpy, Mock } from '../../test-utils';
-import { TauriInvokeInterlayer } from './tauri-interlayer';
+import { TauriInterlayer } from './tauri-interlayer';
 
-export class TauriInterlayerMock implements Mock<TauriInvokeInterlayer> {
-  invoke = asyncSpy<TauriInvokeInterlayer['invoke']>()
+export class TauriInterlayerMock implements Mock<TauriInterlayer> {
+  invoke = asyncSpy<TauriInterlayer['invoke']>()
 }
