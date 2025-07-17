@@ -1,8 +1,8 @@
 import * as assert from 'node:assert';
 import { beforeEach, describe, test } from 'node:test';
+import { PasswordMock } from '../../classes/password/password.mock';
 import { TauriInterlayerMock } from '../tauri-interlayer/tauri-interlayer.mock';
 import { ListPasswordsError, PasswordApi, SavePasswordsError } from './password-api';
-import { Password } from './password-api.interface';
 
 describe('PasswordApi', () => {
   let mockTauri: TauriInterlayerMock;
@@ -15,9 +15,10 @@ describe('PasswordApi', () => {
 
   describe('listPasswords', () => {
     test('should return passwords on success', async () => {
-      const mockPasswords: Password[] = [
-        { site: 'test.com', username: 'user', password: 'pass' },
+      const mockPasswords: Array<PasswordMock> = [
+        new PasswordMock(),
       ];
+
       mockTauri.invoke.resolves(mockPasswords);
 
       const result = await passwordApi.listPasswords('masterPass');
@@ -40,9 +41,10 @@ describe('PasswordApi', () => {
 
   describe('savePasswords', () => {
     test('should save passwords on success', async () => {
-      const passwordsToSave: Password[] = [
-        { site: 'new.com', username: 'newuser', password: 'newpass' },
+      const passwordsToSave: Array<PasswordMock> = [
+        new PasswordMock(),
       ];
+
       mockTauri.invoke.resolves(null);
 
       const result = await passwordApi.savePasswords('masterPass', passwordsToSave);
