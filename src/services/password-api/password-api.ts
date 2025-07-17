@@ -21,6 +21,7 @@ export class SavePasswordsError extends Error {
 }
 
 export class PasswordApi {
+  static #instance: PasswordApi | null = null;
   private tauri: TauriInvokeInterlayer;
 
   constructor(tauriInterlayer: TauriInvokeInterlayer) {
@@ -43,6 +44,14 @@ export class PasswordApi {
     if (result instanceof TauriInvokeError) {
       return ListPasswordsError.fromTauriInvokeError(result);
     }
+  }
+
+  public static instance(): PasswordApi {
+    if (this.#instance === null) {
+      this.#instance = new PasswordApi(TauriInvokeInterlayer.instance());
+    }
+
+    return this.#instance;
   }
 }
 
