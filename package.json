@@ -7,13 +7,15 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "npx tsc --project tsconfig.test.json && node --test ./.test/src/passwordApi.spec.js && cd src-tauri && cargo test"
   },
   "dependencies": {
     "@tauri-apps/api": "^1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^1",
+    "@types/node": "^24.0.14",
     "typescript": "~5.6.2",
     "vite": "^6.0.3"
   }
