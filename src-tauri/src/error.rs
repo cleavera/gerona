@@ -39,3 +39,36 @@ impl From<PasswordError> for FrontendError {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Error, ErrorKind};
+
+    #[test]
+    fn test_frontend_error_from_duplicate_entry() {
+        let error = PasswordError::DuplicateEntry {
+            site: "test.com".to_string(),
+            username: "user1".to_string(),
+        };
+        let frontend_error: FrontendError = error.into();
+        assert_eq!(
+            frontend_error.message,
+            "Duplicate password for site 'test.com' and username 'user1'"
+        );
+    }
+
+    #[test]
+    fn test_frontend_error_from_io_error() {
+        let error = PasswordError::Io(Error::new(ErrorKind::NotFound, "file not found"));
+        let frontend_error: FrontendError = error.into();
+        assert_eq!(frontend_error.message, "An internal error occurred");
+    }
+
+    #[test]
+    fn test_frontend_error_from_encryption_error() {
+        let error = PasswordError::Encryption("failed to encrypt".to_string());
+        let frontend_error: FrontendError = error.into();
+        assert_eq!(frontend_error.message, "An internal error occurred");
+    }
+}

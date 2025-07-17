@@ -12,7 +12,7 @@ use std::collections::HashSet;
 
 #[tauri::command]
 fn list_passwords(master_password: SecretString) -> Result<Vec<Password>, FrontendError> {
-    storage::read_passwords(&master_password).map_err(FrontendError::from)
+    storage::read_passwords(&master_password, None).map_err(FrontendError::from)
 }
 
 #[tauri::command]
@@ -32,7 +32,7 @@ fn save_passwords(
         }
     }
 
-    storage::write_passwords(&passwords, &master_password).map_err(FrontendError::from)
+    storage::write_passwords(&passwords, &master_password, None).map_err(FrontendError::from)
 }
 
 fn main() {

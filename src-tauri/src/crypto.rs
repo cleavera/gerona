@@ -7,7 +7,6 @@ use aes_gcm::{
 use argon2::{Argon2, Params};
 use secrecy::{ExposeSecret, SecretString, Zeroize};
 
-
 pub fn derive_key(password: &SecretString, salt: &[u8]) -> Result<[u8; 32], PasswordError> {
     let mut key = [0u8; 32];
     let params = Params::new(15 * 1024, 2, 1, Some(32)).unwrap();
@@ -51,4 +50,177 @@ pub fn decrypt_passwords(
 
     let passwords: Vec<Password> = rmp_serde::from_slice(&decrypted_data)?;
     Ok(passwords)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rand::rngs::OsRng;
+    use rand::RngCore;
+    use secrecy::SecretString;
+
+    const SALT_LEN: usize = 16;
+    const NONCE_LEN: usize = 12;
+
+    fn generate_random_bytes(len: usize) -> Vec<u8> {
+        let mut bytes = vec![0u8; len];
+        OsRng.fill_bytes(&mut bytes);
+        bytes
+    }
+
+    #[test]
+    fn test_derive_key_consistency() {
+        let master_password = SecretString::from("test_master_password".to_string());
+        let salt = generate_random_bytes(SALT_LEN);
+
+        let key1 = derive_key(&master_password, &salt).unwrap();
+        let key2 = derive_key(&master_password, &salt).unwrap();
+
+        assert_eq!(key1, key2);
+    }
+
+    #[test]
+    fn test_encrypt_decrypt_passwords() {
+        let master_password = SecretString::from("test_master_password".to_string());
+        let salt = generate_random_bytes(SALT_LEN);
+        let nonce = generate_random_bytes(NONCE_LEN);
+
+        let original_passwords = vec![
+            Password {
+                site: "site1".to_string(),
+                username: "user1".to_string(),
+                password: "pass1".to_string(),
+                description: None,
+            },
+            Password {
+                site: "site2".to_string(),
+                username: "user2".to_string(),
+                password: "pass2".to_string(),
+                description: Some("desc2".to_string()),
+            },
+        ];
+
+        let encrypted_data = encrypt_passwords(
+            &original_passwords,
+            &master_password,
+            &salt,
+            &nonce,
+        )
+        .unwrap();
+
+        let decrypted_passwords = decrypt_passwords(
+            &encrypted_data,
+            &master_password,
+            &salt,
+            &nonce,
+        )
+        .unwrap();
+
+        assert_eq!(original_passwords, decrypted_passwords);
+    }
+
+    #[test]
+    fn test_decrypt_with_wrong_password() {
+        let master_password = SecretString::from("test_master_password".to_string());
+        let wrong_password = SecretString::from("wrong_password".to_string());
+        let salt = generate_random_bytes(SALT_LEN);
+        let nonce = generate_random_bytes(NONCE_LEN);
+
+        let original_passwords = vec![
+            Password {
+                site: "site1".to_string(),
+                username: "user1".to_string(),
+                password: "pass1".to_string(),
+                description: None,
+            },
+        ];
+
+        let encrypted_data = encrypt_passwords(
+            &original_passwords,
+            &master_password,
+            &salt,
+            &nonce,
+        )
+        .unwrap();
+
+        let result = decrypt_passwords(
+            &encrypted_data,
+            &wrong_password,
+            &salt,
+            &nonce,
+        );
+
+        assert!(result.is_err());
+        assert!(matches!(result.unwrap_err(), PasswordError::Decryption(_)));
+    }
+
+    #[test]
+    fn test_decrypt_with_wrong_nonce() {
+        let master_password = SecretString::from("test_master_password".to_string());
+        let salt = generate_random_bytes(SALT_LEN);
+        let nonce = generate_random_bytes(NONCE_LEN);
+        let wrong_nonce = generate_random_bytes(NONCE_LEN);
+
+        let original_passwords = vec![
+            Password {
+                site: "site1".to_string(),
+                username: "user1".to_string(),
+                password: "pass1".to_string(),
+                description: None,
+            },
+        ];
+
+        let encrypted_data = encrypt_passwords(
+            &original_passwords,
+            &master_password,
+            &salt,
+            &nonce,
+        )
+        .unwrap();
+
+        let result = decrypt_passwords(
+            &encrypted_data,
+            &master_password,
+            &salt,
+            &wrong_nonce,
+        );
+
+        assert!(result.is_err());
+        assert!(matches!(result.unwrap_err(), PasswordError::Decryption(_)));
+    }
+
+    #[test]
+    fn test_encrypt_different_nonce_different_output() {
+        let master_password = SecretString::from("test_master_password".to_string());
+        let salt = generate_random_bytes(SALT_LEN);
+        let nonce1 = generate_random_bytes(NONCE_LEN);
+        let nonce2 = generate_random_bytes(NONCE_LEN);
+
+        let original_passwords = vec![
+            Password {
+                site: "site1".to_string(),
+                username: "user1".to_string(),
+                password: "pass1".to_string(),
+                description: None,
+            },
+        ];
+
+        let encrypted_data1 = encrypt_passwords(
+            &original_passwords,
+            &master_password,
+            &salt,
+            &nonce1,
+        )
+        .unwrap();
+
+        let encrypted_data2 = encrypt_passwords(
+            &original_passwords,
+            &master_password,
+            &salt,
+            &nonce2,
+        )
+        .unwrap();
+
+        assert_ne!(encrypted_data1, encrypted_data2);
+    }
 }
