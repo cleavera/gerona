@@ -1,29 +1,14 @@
 import { test, describe, beforeEach } from 'node:test';
 import * as assert from 'node:assert';
+import sinon from 'sinon';
 
 import { PasswordApi, Password, FrontendError, TauriInterlayer } from './passwordApi.js';
 
 class TauriInterlayerMock implements TauriInterlayer {
-  private mockInvokeResult: any = null;
-  private mockInvokeError: any = null;
-  public invokeCalls: Array<{ cmd: string; args?: Record<string, unknown> }> = [];
+  public invoke: sinon.SinonStub;
 
-  setMockInvokeResult(result: any) {
-    this.mockInvokeResult = result;
-    this.mockInvokeError = null;
-  }
-
-  setMockInvokeError(error: any) {
-    this.mockInvokeError = error;
-    this.mockInvokeResult = null;
-  }
-
-  async invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
-    this.invokeCalls.push({ cmd, args });
-    if (this.mockInvokeError) {
-      throw this.mockInvokeError;
-    }
-    return this.mockInvokeResult as T;
+  constructor() {
+    this.invoke = sinon.stub();
   }
 }
 
@@ -41,19 +26,18 @@ describe('PasswordApi', () => {
       const mockPasswords: Password[] = [
         { site: 'test.com', username: 'user', password: 'pass' },
       ];
-      mockTauri.setMockInvokeResult(mockPasswords);
+      mockTauri.invoke.resolves(mockPasswords);
 
       const result = await passwordApi.listPasswords('masterPass');
 
-      assert.strictEqual(result, mockPasswords, 'Result should match mock passwords');
-      assert.strictEqual(mockTauri.invokeCalls.length, 1, 'invoke should be called once');
-      assert.strictEqual(mockTauri.invokeCalls[0].cmd, 'list_passwords', 'invoke command should be list_passwords');
-      assert.strictEqual(mockTauri.invokeCalls[0].args?.masterPassword, 'masterPass', 'masterPassword arg should be correct');
+      assert.strictEqual(result, mockPasswords);
+      assert.strictEqual(mockTauri.invoke.callCount, 1);
+      assert.deepStrictEqual(mockTauri.invoke.firstCall.args, ['list_passwords', { masterPassword: 'masterPass' }]);
     });
 
     test('should throw FrontendError on invoke error', async () => {
       const mockError: FrontendError = { message: 'Failed to list' };
-      mockTauri.setMockInvokeError(mockError);
+      mockTauri.invoke.rejects(mockError);
 
       let caughtError: FrontendError | undefined;
       try {
@@ -62,8 +46,8 @@ describe('PasswordApi', () => {
         caughtError = e as FrontendError;
       }
 
-      assert.notStrictEqual(caughtError, undefined, 'Error should be caught');
-      assert.strictEqual(caughtError?.message, mockError.message, 'Caught error message should match mock error');
+      assert.notStrictEqual(caughtError, undefined);
+      assert.strictEqual(caughtError?.message, mockError.message);
     });
   });
 
@@ -72,19 +56,17 @@ describe('PasswordApi', () => {
       const passwordsToSave: Password[] = [
         { site: 'new.com', username: 'newuser', password: 'newpass' },
       ];
-      mockTauri.setMockInvokeResult(null);
+      mockTauri.invoke.resolves(null);
 
       await passwordApi.savePasswords('masterPass', passwordsToSave);
 
-      assert.strictEqual(mockTauri.invokeCalls.length, 1, 'invoke should be called once');
-      assert.strictEqual(mockTauri.invokeCalls[0].cmd, 'save_passwords', 'invoke command should be save_passwords');
-      assert.strictEqual(mockTauri.invokeCalls[0].args?.masterPassword, 'masterPass', 'masterPassword arg should be correct');
-      assert.strictEqual(mockTauri.invokeCalls[0].args?.passwords, passwordsToSave, 'passwords arg should be correct');
+      assert.strictEqual(mockTauri.invoke.callCount, 1);
+      assert.deepStrictEqual(mockTauri.invoke.firstCall.args, ['save_passwords', { masterPassword: 'masterPass', passwords: passwordsToSave }]);
     });
 
     test('should throw FrontendError on invoke error', async () => {
       const mockError: FrontendError = { message: 'Failed to save' };
-      mockTauri.setMockInvokeError(mockError);
+      mockTauri.invoke.rejects(mockError);
 
       let caughtError: FrontendError | undefined;
       try {
@@ -93,8 +75,8 @@ describe('PasswordApi', () => {
         caughtError = e as FrontendError;
       }
 
-      assert.notStrictEqual(caughtError, undefined, 'Error should be caught');
-      assert.strictEqual(caughtError?.message, mockError.message, 'Caught error message should match mock error');
+      assert.notStrictEqual(caughtError, undefined);
+      assert.strictEqual(caughtError?.message, mockError.message);
     });
   });
 });
