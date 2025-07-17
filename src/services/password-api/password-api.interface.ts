@@ -5,6 +5,4 @@ export interface Password {
   description?: string;
 }
 
-export interface FrontendError {
-  message: string;
-}
+

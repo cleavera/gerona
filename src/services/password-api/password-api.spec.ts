@@ -1,8 +1,8 @@
-import { test, describe, beforeEach } from 'node:test';
 import * as assert from 'node:assert';
-import { PasswordApi } from './password-api';
+import { beforeEach, describe, test } from 'node:test';
 import { TauriInterlayerMock } from '../tauri-interlayer/tauri-interlayer.mock';
-import { Password, FrontendError } from './password-api.interface';
+import { ListPasswordsError, PasswordApi, SavePasswordsError } from './password-api';
+import { Password } from './password-api.interface';
 
 describe('PasswordApi', () => {
   let mockTauri: TauriInterlayerMock;
@@ -27,19 +27,14 @@ describe('PasswordApi', () => {
       assert.deepStrictEqual(mockTauri.invoke.firstCall.args, ['list_passwords', { masterPassword: 'masterPass' }]);
     });
 
-    test('should throw FrontendError on invoke error', async () => {
-      const mockError: FrontendError = { message: 'Failed to list' };
+    test('should return ListPasswordsError on invoke error', async () => {
+      const mockError: Error = new Error('Failed to list');
       mockTauri.setMockInvokeError(mockError);
 
-      let caughtError: FrontendError | undefined;
-      try {
-        await passwordApi.listPasswords('masterPass');
-      } catch (e) {
-        caughtError = e as FrontendError;
-      }
+      const result = await passwordApi.listPasswords('masterPass');
 
-      assert.notStrictEqual(caughtError, undefined);
-      assert.strictEqual(caughtError?.message, mockError.message);
+      assert.ok(result instanceof ListPasswordsError);
+      assert.strictEqual((result as ListPasswordsError).message, mockError.message);
     });
   });
 
@@ -50,25 +45,21 @@ describe('PasswordApi', () => {
       ];
       mockTauri.setMockInvokeResult(null);
 
-      await passwordApi.savePasswords('masterPass', passwordsToSave);
+      const result = await passwordApi.savePasswords('masterPass', passwordsToSave);
 
+      assert.strictEqual(result, undefined);
       assert.strictEqual(mockTauri.invoke.callCount, 1);
       assert.deepStrictEqual(mockTauri.invoke.firstCall.args, ['save_passwords', { masterPassword: 'masterPass', passwords: passwordsToSave }]);
     });
 
-    test('should throw FrontendError on invoke error', async () => {
-      const mockError: FrontendError = { message: 'Failed to save' };
+    test('should return SavePasswordsError on invoke error', async () => {
+      const mockError: Error = new Error('Failed to save');
       mockTauri.setMockInvokeError(mockError);
 
-      let caughtError: FrontendError | undefined;
-      try {
-        await passwordApi.savePasswords('masterPass', []);
-      } catch (e) {
-        caughtError = e as FrontendError;
-      }
+      const result = await passwordApi.savePasswords('masterPass', []);
 
-      assert.notStrictEqual(caughtError, undefined);
-      assert.strictEqual(caughtError?.message, mockError.message);
+      assert.ok(result instanceof SavePasswordsError);
+      assert.strictEqual((result as SavePasswordsError).message, mockError.message);
     });
   });
 });
