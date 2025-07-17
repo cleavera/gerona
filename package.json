@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "npx tsc --project tsconfig.test.json && node --test ./.test/src/passwordApi.spec.js && cd src-tauri && cargo test"
+    "test": "npx tsc --project tsconfig.test.json && node --test ./.test/**/*.spec.js && cd src-tauri && cargo test"
   },
   "dependencies": {
     "@tauri-apps/api": "^1"

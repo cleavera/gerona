@@ -1,25 +1,6 @@
-import { invoke as tauriInvoke } from '@tauri-apps/api/tauri';
-
-export interface Password {
-  site: string;
-  username: string;
-  password: string;
-  description?: string;
-}
-
-export interface FrontendError {
-  message: string;
-}
-
-export interface TauriInterlayer {
-  invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T>;
-}
-
-class TauriInvokeInterlayer implements TauriInterlayer {
-  async invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
-    return tauriInvoke(cmd, args);
-  }
-}
+import { TauriInterlayer } from '../tauri-interlayer/tauri-interlayer.interface';
+import { TauriInvokeInterlayer } from '../tauri-interlayer/tauri-interlayer';
+import { Password, FrontendError } from './password-api.interface';
 
 export class PasswordApi {
   private tauri: TauriInterlayer;

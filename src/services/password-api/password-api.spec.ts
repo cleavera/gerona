@@ -1,16 +1,8 @@
 import { test, describe, beforeEach } from 'node:test';
 import * as assert from 'node:assert';
-import sinon from 'sinon';
-
-import { PasswordApi, Password, FrontendError, TauriInterlayer } from './passwordApi.js';
-
-class TauriInterlayerMock implements TauriInterlayer {
-  public invoke: sinon.SinonStub;
-
-  constructor() {
-    this.invoke = sinon.stub();
-  }
-}
+import { PasswordApi } from './password-api';
+import { TauriInterlayerMock } from '../tauri-interlayer/tauri-interlayer.mock';
+import { Password, FrontendError } from './password-api.interface';
 
 describe('PasswordApi', () => {
   let mockTauri: TauriInterlayerMock;
@@ -26,7 +18,7 @@ describe('PasswordApi', () => {
       const mockPasswords: Password[] = [
         { site: 'test.com', username: 'user', password: 'pass' },
       ];
-      mockTauri.invoke.resolves(mockPasswords);
+      mockTauri.setMockInvokeResult(mockPasswords);
 
       const result = await passwordApi.listPasswords('masterPass');
 
@@ -37,7 +29,7 @@ describe('PasswordApi', () => {
 
     test('should throw FrontendError on invoke error', async () => {
       const mockError: FrontendError = { message: 'Failed to list' };
-      mockTauri.invoke.rejects(mockError);
+      mockTauri.setMockInvokeError(mockError);
 
       let caughtError: FrontendError | undefined;
       try {
@@ -56,7 +48,7 @@ describe('PasswordApi', () => {
       const passwordsToSave: Password[] = [
         { site: 'new.com', username: 'newuser', password: 'newpass' },
       ];
-      mockTauri.invoke.resolves(null);
+      mockTauri.setMockInvokeResult(null);
 
       await passwordApi.savePasswords('masterPass', passwordsToSave);
 
@@ -66,7 +58,7 @@ describe('PasswordApi', () => {
 
     test('should throw FrontendError on invoke error', async () => {
       const mockError: FrontendError = { message: 'Failed to save' };
-      mockTauri.invoke.rejects(mockError);
+      mockTauri.setMockInvokeError(mockError);
 
       let caughtError: FrontendError | undefined;
       try {
