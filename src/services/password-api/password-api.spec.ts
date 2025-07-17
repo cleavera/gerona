@@ -18,18 +18,18 @@ describe('PasswordApi', () => {
       const mockPasswords: Password[] = [
         { site: 'test.com', username: 'user', password: 'pass' },
       ];
-      mockTauri.setMockInvokeResult(mockPasswords);
+      mockTauri.invoke.resolves(mockPasswords);
 
       const result = await passwordApi.listPasswords('masterPass');
 
       assert.strictEqual(result, mockPasswords);
-      assert.strictEqual(mockTauri.invoke.callCount, 1);
-      assert.deepStrictEqual(mockTauri.invoke.firstCall.args, ['list_passwords', { masterPassword: 'masterPass' }]);
+      assert.strictEqual(mockTauri.invoke.calls.length, 1);
+      assert.deepStrictEqual(mockTauri.invoke.calls[0], ['list_passwords', { masterPassword: 'masterPass' }]);
     });
 
     test('should return ListPasswordsError on invoke error', async () => {
       const mockError: Error = new Error('Failed to list');
-      mockTauri.setMockInvokeError(mockError);
+      mockTauri.invoke.resolves(mockError);
 
       const result = await passwordApi.listPasswords('masterPass');
 
@@ -43,18 +43,18 @@ describe('PasswordApi', () => {
       const passwordsToSave: Password[] = [
         { site: 'new.com', username: 'newuser', password: 'newpass' },
       ];
-      mockTauri.setMockInvokeResult(null);
+      mockTauri.invoke.resolves(null);
 
       const result = await passwordApi.savePasswords('masterPass', passwordsToSave);
 
       assert.strictEqual(result, undefined);
-      assert.strictEqual(mockTauri.invoke.callCount, 1);
-      assert.deepStrictEqual(mockTauri.invoke.firstCall.args, ['save_passwords', { masterPassword: 'masterPass', passwords: passwordsToSave }]);
+      assert.strictEqual(mockTauri.invoke.calls.length, 1);
+      assert.deepStrictEqual(mockTauri.invoke.calls[0], ['save_passwords', { masterPassword: 'masterPass', passwords: passwordsToSave }]);
     });
 
     test('should return SavePasswordsError on invoke error', async () => {
       const mockError: Error = new Error('Failed to save');
-      mockTauri.setMockInvokeError(mockError);
+      mockTauri.invoke.resolves(mockError);
 
       const result = await passwordApi.savePasswords('masterPass', []);
 

@@ -1,5 +1,4 @@
-import { TauriInvokeInterlayer } from '../tauri-interlayer/tauri-interlayer';
-import { TauriInterlayer, TauriInvokeError } from '../tauri-interlayer/tauri-interlayer.interface';
+import { TauriInvokeError, TauriInvokeInterlayer } from '../tauri-interlayer/tauri-interlayer';
 import { Password } from './password-api.interface';
 
 export class ListPasswordsError extends Error {
@@ -15,9 +14,9 @@ export class SavePasswordsError extends Error {
 }
 
 export class PasswordApi {
-  private tauri: TauriInterlayer;
+  private tauri: TauriInvokeInterlayer;
 
-  constructor(tauriInterlayer: TauriInterlayer) {
+  constructor(tauriInterlayer: TauriInvokeInterlayer) {
     this.tauri = tauriInterlayer;
   }
 

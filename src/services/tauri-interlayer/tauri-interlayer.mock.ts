@@ -1,18 +1,6 @@
-import sinon from 'sinon';
-import { TauriInterlayer } from './tauri-interlayer.interface';
+import { asyncSpy, Mock } from '../../test-utils';
+import { TauriInvokeInterlayer } from './tauri-interlayer';
 
-export class TauriInterlayerMock implements TauriInterlayer {
-  public invoke: sinon.SinonStub;
-
-  constructor() {
-    this.invoke = sinon.stub();
-  }
-
-  setMockInvokeResult(result: any) {
-    this.invoke.resolves(result);
-  }
-
-  setMockInvokeError(error: any) {
-    this.invoke.rejects(error);
-  }
+export class TauriInterlayerMock implements Mock<TauriInvokeInterlayer> {
+  invoke = asyncSpy<TauriInvokeInterlayer['invoke']>()
 }
