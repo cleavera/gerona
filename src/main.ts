@@ -1,12 +1,7 @@
-import { invoke } from '@tauri-apps/api/tauri';
+import { Password } from './classes/password/password.js';
+import { PasswordApi } from './services/password-api/password-api.js';
 
-// Interfaces
-interface Password {
-  site: string;
-  username: string;
-  password: string;
-  description?: string;
-}
+
 
 // State
 let passwords: Password[] = [];
@@ -43,16 +38,16 @@ const savePasswordsButton = document.getElementById(
 
 // Functions
 async function loadPasswords() {
-  try {
-    const loadedPasswords = await invoke<Password[]>('list_passwords', {
-      masterPassword: masterPasswordInput.value,
-    });
-    passwords = loadedPasswords;
-    renderPasswords();
-    passwordsContainer.classList.remove('hidden');
-  } catch (error) {
-    alert(`Error loading passwords: ${error}`);
+  const loadedPasswords = await PasswordApi.instance().listPasswords(
+    masterPasswordInput.value,
+  );
+  if (loadedPasswords instanceof Error) {
+    alert(`Error loading passwords: ${loadedPasswords.message}`);
+    return;
   }
+  passwords = loadedPasswords;
+  renderPasswords();
+  passwordsContainer.classList.remove('hidden');
 }
 
 function renderPasswords() {
@@ -71,12 +66,12 @@ function renderPasswords() {
 }
 
 function addPassword() {
-  const newPassword: Password = {
-    site: newSiteInput.value,
-    username: newUsernameInput.value,
-    password: newPasswordInput.value,
-    description: newDescriptionInput.value,
-  };
+  const newPassword = new Password(
+    newSiteInput.value,
+    newUsernameInput.value,
+    newPasswordInput.value,
+    newDescriptionInput.value,
+  );
 
   if (!newPassword.site || !newPassword.username || !newPassword.password) {
     alert('Site, username, and password are required.');
@@ -94,15 +89,17 @@ function addPassword() {
 }
 
 async function savePasswords() {
-  try {
-    await invoke('save_passwords', {
-      masterPassword: masterPasswordInput.value,
-      passwords,
-    });
-    alert('Passwords saved successfully!');
-  } catch (error) {
-    alert(`Error saving passwords: ${error}`);
+  const result = await PasswordApi.instance().savePasswords(
+    masterPasswordInput.value,
+    passwords,
+  );
+
+  if (result instanceof Error) {
+    alert(`Error saving passwords: ${result.message}`);
+    return;
   }
+
+  alert('Passwords saved successfully!');
 }
 
 function deletePassword(index: number) {
