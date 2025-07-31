@@ -1,4 +1,4 @@
-class PasswordInput extends HTMLElement {
+export class PasswordInput extends HTMLElement {
   private labelElement: HTMLLabelElement;
   private inputElement: HTMLInputElement;
 

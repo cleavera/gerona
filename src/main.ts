@@ -1,5 +1,6 @@
-import './components/password-input.js';
 import { Password } from './classes/password/password.js';
+import './components/password-entry.js';
+import './components/password-input.js';
 import { PasswordApi } from './services/password-api/password-api.js';
 
 
@@ -54,18 +55,12 @@ async function loadPasswords() {
 function renderPasswords() {
   passwordsList.innerHTML = '';
   passwords.forEach((password, index) => {
-    const passwordEntry = document.createElement('li');
-    passwordEntry.classList.add('password-entry');
-
-    passwordEntry.innerHTML = `
-      <div><label>Site:</label><span>${password.site}</span></div>
-      <div><label>Username:</label><span>${password.username}</span></div>
-      <div><label>Password:</label><span>${'*'.repeat(password.password.length)}</span></div>
-      <div><label>Description:</label><span>${password.description || ''}</span></div>
-      <button data-index="${index}" class="delete-password">Delete</button>
-    `;
-
-    passwordsList.appendChild(passwordEntry);
+    const listElement = document.createElement('li');
+    const passwordEntry = document.createElement('password-entry') as PasswordEntry;
+    passwordEntry.password = password;
+    passwordEntry.dataset.index = index.toString();
+    listElement.appendChild(passwordEntry);
+    passwordsList.appendChild(listElement);
   });
 }
 
@@ -116,10 +111,8 @@ loadPasswordsButton.addEventListener('click', loadPasswords);
 addPasswordButton.addEventListener('click', addPassword);
 savePasswordsButton.addEventListener('click', savePasswords);
 
-passwordsList.addEventListener('click', (event) => {
-  const target = event.target as HTMLButtonElement;
-  if (target.classList.contains('delete-password')) {
-    const index = parseInt(target.getAttribute('data-index')!, 10);
-    deletePassword(index);
-  }
+passwordsList.addEventListener('delete', (event) => {
+  const target = event.target as HTMLElement;
+  const index = parseInt(target.dataset.index!, 10);
+  deletePassword(index);
 });

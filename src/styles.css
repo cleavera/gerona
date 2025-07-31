@@ -69,26 +69,7 @@ button {
   display: none;
 }
 
-ul {
-  list-style-type: none;
-  padding: 0;
-}
 
-li.password-entry {
-  border: 1px solid #ddd;
-  padding: 1em;
-  margin-bottom: 1em;
-  border-radius: 8px;
-}
-
-.password-entry div {
-  margin-bottom: 0.5em;
-}
-
-.password-entry label {
-  font-weight: bold;
-  margin-right: 0.5em;
-}
 
 @media (prefers-color-scheme: dark) {
   :root {
