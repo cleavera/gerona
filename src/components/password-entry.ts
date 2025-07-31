@@ -48,26 +48,45 @@ export class PasswordEntry extends HTMLElement {
       }
     `;
 
-    const wrapper = document.createElement('div');
+    const wrapper = document.createElement('dl');
     wrapper.classList.add('password-entry');
 
-    wrapper.innerHTML = `
-      <div><label>Site:</label><span id="site"></span></div>
-      <div><label>Username:</label><span id="username"></span></div>
-      <div><label>Password:</label><span id="password"></span></div>
-      <div><label>Description:</label><span id="description"></span></div>
-      <button class="delete-password">Delete</button>
-    `;
+    const siteElementLabel = document.createElement('dt');
+    siteElementLabel.textContent = 'Site'
+
+    this.siteElement = document.createElement('dd');
+
+    const usernameElementLabel = document.createElement('dt');
+    usernameElementLabel.textContent = 'Username';
+
+    this.usernameElement = document.createElement('dd');
+
+    const passwordElementLabel = document.createElement('dt');
+    passwordElementLabel.textContent = 'Password';
+
+    this.passwordElement = document.createElement('dd');
+
+    const descriptionElementLabel = document.createElement('dt');
+    descriptionElementLabel.textContent = 'Description';
+
+    this.descriptionElement = document.createElement('dd');
+
+    const deleteButton = document.createElement('button');
+    deleteButton.textContent = 'Delete';
+
+    wrapper.appendChild(siteElementLabel);
+    wrapper.appendChild(this.siteElement);
+    wrapper.appendChild(usernameElementLabel);
+    wrapper.appendChild(this.usernameElement);
+    wrapper.appendChild(passwordElementLabel);
+    wrapper.appendChild(this.passwordElement);
+    wrapper.appendChild(descriptionElementLabel);
+    wrapper.appendChild(this.descriptionElement);
 
     shadowRoot.appendChild(style);
     shadowRoot.appendChild(wrapper);
+    shadowRoot.appendChild(deleteButton);
 
-    this.siteElement = shadowRoot.getElementById('site') as HTMLSpanElement;
-    this.usernameElement = shadowRoot.getElementById('username') as HTMLSpanElement;
-    this.passwordElement = shadowRoot.getElementById('password') as HTMLSpanElement;
-    this.descriptionElement = shadowRoot.getElementById('description') as HTMLSpanElement;
-
-    const deleteButton = shadowRoot.querySelector('.delete-password')!;
     deleteButton.addEventListener('click', () => {
       this.dispatchEvent(new CustomEvent('delete', { bubbles: true, composed: true }));
     });
