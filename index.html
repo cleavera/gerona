@@ -23,23 +23,12 @@
 
       <div id="passwords-container" class="hidden">
         <h2>Passwords</h2>
-        <table id="passwords-table">
-          <thead>
-            <tr>
-              <th>Site</th>
-              <th>Username</th>
-              <th>Password</th>
-              <th>Description</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <ul id="passwords-list"></ul>
 
         <div class="row">
           <input type="text" id="new-site" placeholder="Site" />
           <input type="text" id="new-username" placeholder="Username" />
-          <input type="password" id="new-password" placeholder="Password" />
+          <password-input id="new-password" label="Password"></password-input>
           <input
             type="text"
             id="new-description"

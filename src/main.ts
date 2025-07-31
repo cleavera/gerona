@@ -1,3 +1,4 @@
+import './components/password-input.js';
 import { Password } from './classes/password/password.js';
 import { PasswordApi } from './services/password-api/password-api.js';
 
@@ -9,23 +10,23 @@ let passwords: Password[] = [];
 // HTML Elements
 const masterPasswordInput = document.getElementById(
   'master-password',
-) as HTMLInputElement;
+) as PasswordInput;
 const loadPasswordsButton = document.getElementById(
   'load-passwords',
 ) as HTMLButtonElement;
 const passwordsContainer = document.getElementById(
   'passwords-container',
 ) as HTMLDivElement;
-const passwordsTableBody = document.querySelector(
-  '#passwords-table tbody',
-) as HTMLTableSectionElement;
+const passwordsList = document.getElementById(
+  'passwords-list',
+) as HTMLUListElement;
 const newSiteInput = document.getElementById('new-site') as HTMLInputElement;
 const newUsernameInput = document.getElementById(
   'new-username',
 ) as HTMLInputElement;
 const newPasswordInput = document.getElementById(
   'new-password',
-) as HTMLInputElement;
+) as PasswordInput;
 const newDescriptionInput = document.getElementById(
   'new-description',
 ) as HTMLInputElement;
@@ -51,17 +52,20 @@ async function loadPasswords() {
 }
 
 function renderPasswords() {
-  passwordsTableBody.innerHTML = '';
+  passwordsList.innerHTML = '';
   passwords.forEach((password, index) => {
-    const row = document.createElement('tr');
-    row.innerHTML = `
-      <td>${password.site}</td>
-      <td>${password.username}</td>
-      <td>${'*'.repeat(password.password.length)}</td>
-      <td>${password.description || ''}</td>
-      <td><button data-index="${index}" class="delete-password">Delete</button></td>
+    const passwordEntry = document.createElement('li');
+    passwordEntry.classList.add('password-entry');
+
+    passwordEntry.innerHTML = `
+      <div><label>Site:</label><span>${password.site}</span></div>
+      <div><label>Username:</label><span>${password.username}</span></div>
+      <div><label>Password:</label><span>${'*'.repeat(password.password.length)}</span></div>
+      <div><label>Description:</label><span>${password.description || ''}</span></div>
+      <button data-index="${index}" class="delete-password">Delete</button>
     `;
-    passwordsTableBody.appendChild(row);
+
+    passwordsList.appendChild(passwordEntry);
   });
 }
 
@@ -112,7 +116,7 @@ loadPasswordsButton.addEventListener('click', loadPasswords);
 addPasswordButton.addEventListener('click', addPassword);
 savePasswordsButton.addEventListener('click', savePasswords);
 
-passwordsTableBody.addEventListener('click', (event) => {
+passwordsList.addEventListener('click', (event) => {
   const target = event.target as HTMLButtonElement;
   if (target.classList.contains('delete-password')) {
     const index = parseInt(target.getAttribute('data-index')!, 10);
