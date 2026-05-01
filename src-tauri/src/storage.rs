@@ -6,8 +6,8 @@ use rand::rngs::OsRng;
 use rand::RngCore;
 use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
-use std::fs::File;
-use std::io::{self, BufReader, BufWriter};
+use std::fs::{self, File};
+use std::io::{self, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 const PASSWORDS_FILE: &str = "passwords.bin";
@@ -77,9 +77,15 @@ pub fn write_passwords(
     };
 
     let path = get_passwords_path(base_dir)?;
-    let file = File::create(path)?;
+    let tmp_path = path.with_extension("bin.tmp");
+
+    let file = File::create(&tmp_path)?;
     let mut writer = BufWriter::new(file);
     rmp_serde::encode::write_named(&mut writer, &encrypted_passwords)?;
+    writer.flush()?;
+    writer.into_inner().map_err(|e| e.into_error())?.sync_all()?;
+
+    fs::rename(&tmp_path, &path)?;
     Ok(())
 }
 
@@ -133,6 +139,58 @@ mod tests {
     }
 
     #[test]
+    fn test_write_leaves_no_tmp_file_on_success() {
+        let temp_dir = tempdir().unwrap();
+        let master_password = SecretString::from("test_master_password".to_string());
+        let passwords = vec![Password {
+            site: "site1".to_string(),
+            username: "user1".to_string(),
+            password: "pass1".to_string(),
+            description: None,
+        }];
+
+        write_passwords(&passwords, &master_password, Some(temp_dir.path())).unwrap();
+
+        let tmp_path = get_test_passwords_path(temp_dir.path()).with_extension("bin.tmp");
+        assert!(!tmp_path.exists(), "tmp file should be cleaned up after successful write");
+    }
+
+    #[test]
+    fn test_existing_file_intact_when_tmp_write_fails() {
+        let temp_dir = tempdir().unwrap();
+        let master_password = SecretString::from("test_master_password".to_string());
+        let original_passwords = vec![Password {
+            site: "original".to_string(),
+            username: "user".to_string(),
+            password: "pass".to_string(),
+            description: None,
+        }];
+
+        // Write the original file
+        write_passwords(&original_passwords, &master_password, Some(temp_dir.path())).unwrap();
+
+        // Simulate a failed write by placing a directory where the tmp file would go
+        // (rename will fail, leaving the original file intact)
+        let tmp_path = get_test_passwords_path(temp_dir.path()).with_extension("bin.tmp");
+        std::fs::create_dir(&tmp_path).unwrap();
+
+        let new_passwords = vec![Password {
+            site: "new".to_string(),
+            username: "user".to_string(),
+            password: "pass".to_string(),
+            description: None,
+        }];
+        let result = write_passwords(&new_passwords, &master_password, Some(temp_dir.path()));
+        assert!(result.is_err(), "write should fail when tmp path is blocked");
+
+        // Original file must still be readable and intact
+        std::fs::remove_dir(&tmp_path).unwrap();
+        let recovered = read_passwords(&master_password, Some(temp_dir.path())).unwrap();
+        assert_eq!(original_passwords, recovered);
+    }
+
+
+    #[test]
     fn test_read_passwords_non_existent_file() {
         let temp_dir = tempdir().unwrap();
 
@@ -140,6 +198,4 @@ mod tests {
         let passwords = read_passwords(&master_password, Some(temp_dir.path())).unwrap();
         assert!(passwords.is_empty());
     }
-
-    
 }
