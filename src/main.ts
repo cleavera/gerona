@@ -108,8 +108,8 @@ function deletePassword(index: number) {
 
 // Event Listeners
 loadPasswordsButton.addEventListener('click', loadPasswords);
-addPasswordButton.addEventListener('click', addPassword);
 savePasswordsButton.addEventListener('click', savePasswords);
+passwordAdd.addEventListener('password-added', addPassword as EventListener);
 
 passwordsList.addEventListener('delete', (event) => {
   const target = event.target as HTMLElement;
