@@ -28,8 +28,9 @@ async function waitForAlert(timeout = 15000): Promise<string> {
 
 async function unlock(password: string): Promise<void> {
     await browser.execute((p: string) => {
-        (document.getElementById('master-password') as HTMLInputElement).value = p;
-        (document.getElementById('load-passwords') as HTMLButtonElement).click();
+        const form = document.querySelector('unlock-form') as any;
+        form.setPassword(p);
+        form.submit();
     }, password);
 }
 
@@ -70,7 +71,7 @@ describe('Gerona password manager', () => {
 
     before(async () => {
         // Wait for the Tauri app window to fully load before any test runs
-        await $('#master-password').waitForExist({ timeout: 15000 });
+        await $('unlock-form').waitForExist({ timeout: 15000 });
         await setupAlertCapture();
     });
 
@@ -78,8 +79,8 @@ describe('Gerona password manager', () => {
         it('unlocks successfully with no existing data', async () => {
             await unlock(MASTER_PASSWORD);
             await browser.waitUntil(
-                () => browser.execute(() => !document.getElementById('passwords-container')?.classList.contains('hidden')),
-                { timeout: 15000, timeoutMsg: 'passwords-container did not become visible after unlock' },
+                () => browser.execute(() => !document.querySelector('password-list')?.classList.contains('hidden')),
+                { timeout: 15000, timeoutMsg: 'password-list did not become visible after unlock' },
             );
         });
 
@@ -109,7 +110,7 @@ describe('Gerona password manager', () => {
     describe('after reload (persistence)', () => {
         before(async () => {
             await browser.refresh();
-            await $('#load-passwords').waitForExist({ timeout: 15000 });
+            await $('unlock-form').waitForExist({ timeout: 15000 });
             await setupAlertCapture();
         });
 
@@ -117,7 +118,7 @@ describe('Gerona password manager', () => {
             await unlock(WRONG_PASSWORD);
             const alertText = await waitForAlert();
             expect(alertText).toContain('Error');
-            const isHidden = await browser.execute(() => document.getElementById('passwords-container')?.classList.contains('hidden'));
+            const isHidden = await browser.execute(() => document.querySelector('password-list')?.classList.contains('hidden'));
             expect(isHidden).toBe(true);
         });
 

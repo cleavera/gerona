@@ -11,26 +11,8 @@
   <body>
     <main class="container">
       <h1>Gerona</h1>
-
-      <div class="row">
-        <input
-          type="password"
-          id="master-password"
-          placeholder="Master password"
-        />
-        <button id="load-passwords">Load</button>
-      </div>
-
-      <div id="passwords-container" class="hidden">
-        <h2>Passwords</h2>
-        <ul id="passwords-list"></ul>
-
-        <password-add></password-add>
-
-        <div class="row">
-          <button id="save-passwords">Save</button>
-        </div>
-      </div>
+      <unlock-form></unlock-form>
+      <password-list class="hidden"></password-list>
     </main>
   </body>
 </html>
