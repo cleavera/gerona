@@ -8,14 +8,23 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "npx tsc --project tsconfig.test.json && node --test ./.test/**/*.spec.js && cd src-tauri && cargo test"
+    "test": "npx tsc --project tsconfig.test.json && node --test ./.test/**/*.spec.js && cd src-tauri && cargo test",
+    "test:e2e": "cd src-tauri && cargo build && cd .. && TS_NODE_PROJECT=./e2e/tsconfig.json wdio run e2e/wdio.conf.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^1",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^24.0.14",
+    "@wdio/cli": "^8.46.0",
+    "@wdio/globals": "^8.46.0",
+    "@wdio/local-runner": "^8.46.0",
+    "@wdio/mocha-framework": "^8.46.0",
+    "@wdio/spec-reporter": "^8.43.0",
+    "@wdio/types": "^8.41.0",
+    "ts-node": "^10.9.2",
     "typescript": "~5.6.2",
     "vite": "^6.0.3"
   }

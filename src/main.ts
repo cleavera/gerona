@@ -46,6 +46,8 @@ function renderPasswords() {
     const passwordEntry = document.createElement('password-entry') as PasswordEntry;
     passwordEntry.password = password;
     passwordEntry.dataset.index = index.toString();
+    passwordEntry.dataset.site = password.site;
+    passwordEntry.dataset.username = password.username;
     listElement.appendChild(passwordEntry);
     passwordsList.appendChild(listElement);
   });

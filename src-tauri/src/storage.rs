@@ -33,14 +33,29 @@ struct EncryptedPasswords {
 }
 
 fn get_passwords_path(base_dir: Option<&Path>) -> Result<PathBuf, PasswordError> {
-    let mut path = if let Some(dir) = base_dir {
-        dir.to_path_buf()
-    } else {
-        tauri::api::path::app_data_dir(&tauri::Config::default())
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Failed to get app data dir"))?
-    };
-    path.push(PASSWORDS_FILE);
-    Ok(path)
+    if let Some(dir) = base_dir {
+        return Ok(dir.join(PASSWORDS_FILE));
+    }
+
+    #[cfg(debug_assertions)]
+    {
+        // Env var (unit tests / direct invocation)
+        if let Ok(dir) = std::env::var("GERONA_DATA_DIR") {
+            return Ok(PathBuf::from(dir).join(PASSWORDS_FILE));
+        }
+        // Lockfile written by the e2e test runner before starting the app.
+        // Survives the WebDriver process isolation that strips env vars.
+        let lockfile = Path::new("/tmp/gerona-e2e-testrun");
+        if lockfile.exists() {
+            if let Ok(dir) = fs::read_to_string(lockfile) {
+                return Ok(PathBuf::from(dir.trim()).join(PASSWORDS_FILE));
+            }
+        }
+    }
+
+    let path = tauri::api::path::app_data_dir(&tauri::Config::default())
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Failed to get app data dir"))?;
+    Ok(path.join(PASSWORDS_FILE))
 }
 
 fn backup_passwords(passwords_path: &Path, backup_dir: &Path) -> Option<String> {
@@ -137,7 +152,11 @@ pub fn write_passwords(
     };
 
     let path = get_passwords_path(base_dir)?;
-    let backup_dir = path.parent().unwrap_or(&path).join(BACKUP_DIR);
+    let parent_dir = path.parent().unwrap_or(&path);
+    let backup_dir = parent_dir.join(BACKUP_DIR);
+
+    // Ensure the data directory exists (first run / test isolation)
+    fs::create_dir_all(parent_dir)?;
 
     if let Some(warning) = backup_passwords(&path, &backup_dir) {
         log::warn!("{warning}");
