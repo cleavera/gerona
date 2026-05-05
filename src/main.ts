@@ -1,9 +1,8 @@
 import { Password } from './classes/password/password.js';
-import './components/password-entry.js';
+import { PasswordEntry } from './components/password-entry.js';
+import './components/password-add.js';
 import './components/password-input.js';
 import { PasswordApi } from './services/password-api/password-api.js';
-
-
 
 // State
 let passwords: Password[] = [];
@@ -11,7 +10,7 @@ let passwords: Password[] = [];
 // HTML Elements
 const masterPasswordInput = document.getElementById(
   'master-password',
-) as PasswordInput;
+) as HTMLInputElement;
 const loadPasswordsButton = document.getElementById(
   'load-passwords',
 ) as HTMLButtonElement;
@@ -21,22 +20,10 @@ const passwordsContainer = document.getElementById(
 const passwordsList = document.getElementById(
   'passwords-list',
 ) as HTMLUListElement;
-const newSiteInput = document.getElementById('new-site') as HTMLInputElement;
-const newUsernameInput = document.getElementById(
-  'new-username',
-) as HTMLInputElement;
-const newPasswordInput = document.getElementById(
-  'new-password',
-) as PasswordInput;
-const newDescriptionInput = document.getElementById(
-  'new-description',
-) as HTMLInputElement;
-const addPasswordButton = document.getElementById(
-  'add-password',
-) as HTMLButtonElement;
 const savePasswordsButton = document.getElementById(
   'save-passwords',
 ) as HTMLButtonElement;
+const passwordAdd = document.querySelector('password-add')!;
 
 // Functions
 async function loadPasswords() {
@@ -64,27 +51,10 @@ function renderPasswords() {
   });
 }
 
-function addPassword() {
-  const newPassword = new Password(
-    newSiteInput.value,
-    newUsernameInput.value,
-    newPasswordInput.value,
-    newDescriptionInput.value,
-  );
-
-  if (!newPassword.site || !newPassword.username || !newPassword.password) {
-    alert('Site, username, and password are required.');
-    return;
-  }
-
+function addPassword(event: Event) {
+  const { detail: newPassword } = event as CustomEvent<Password>;
   passwords.push(newPassword);
   renderPasswords();
-
-  // Clear input fields
-  newSiteInput.value = '';
-  newUsernameInput.value = '';
-  newPasswordInput.value = '';
-  newDescriptionInput.value = '';
 }
 
 async function savePasswords() {
@@ -114,7 +84,7 @@ function deletePassword(index: number) {
 // Event Listeners
 loadPasswordsButton.addEventListener('click', loadPasswords);
 savePasswordsButton.addEventListener('click', savePasswords);
-passwordAdd.addEventListener('password-added', addPassword as EventListener);
+passwordAdd.addEventListener('password-added', addPassword);
 
 passwordsList.addEventListener('delete', (event) => {
   const target = event.target as HTMLElement;
