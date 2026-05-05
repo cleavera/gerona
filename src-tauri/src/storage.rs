@@ -32,30 +32,8 @@ struct EncryptedPasswords {
     encrypted_data: Vec<u8>,
 }
 
-fn get_passwords_path(base_dir: Option<&Path>) -> Result<PathBuf, PasswordError> {
-    if let Some(dir) = base_dir {
-        return Ok(dir.join(PASSWORDS_FILE));
-    }
-
-    #[cfg(debug_assertions)]
-    {
-        // Env var (unit tests / direct invocation)
-        if let Ok(dir) = std::env::var("GERONA_DATA_DIR") {
-            return Ok(PathBuf::from(dir).join(PASSWORDS_FILE));
-        }
-        // Lockfile written by the e2e test runner before starting the app.
-        // Survives the WebDriver process isolation that strips env vars.
-        let lockfile = Path::new("/tmp/gerona-e2e-testrun");
-        if lockfile.exists() {
-            if let Ok(dir) = fs::read_to_string(lockfile) {
-                return Ok(PathBuf::from(dir.trim()).join(PASSWORDS_FILE));
-            }
-        }
-    }
-
-    let path = tauri::api::path::app_data_dir(&tauri::Config::default())
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Failed to get app data dir"))?;
-    Ok(path.join(PASSWORDS_FILE))
+fn get_passwords_path(base_dir: &Path) -> PathBuf {
+    base_dir.join(PASSWORDS_FILE)
 }
 
 fn backup_passwords(passwords_path: &Path, backup_dir: &Path) -> Option<String> {
@@ -103,9 +81,9 @@ fn prune_backups(backup_dir: &Path) {
 
 pub fn read_passwords(
     master_password: &SecretString,
-    base_dir: Option<&Path>,
+    base_dir: &Path,
 ) -> Result<Vec<Password>, PasswordError> {
-    let path = get_passwords_path(base_dir)?;
+    let path = get_passwords_path(base_dir);
     if !path.exists() {
         return Ok(Vec::new());
     }
@@ -128,7 +106,7 @@ pub fn read_passwords(
 pub fn write_passwords(
     passwords: &[Password],
     master_password: &SecretString,
-    base_dir: Option<&Path>,
+    base_dir: &Path,
 ) -> Result<Vec<String>, PasswordError> {
     let mut warnings: Vec<String> = Vec::new();
 
@@ -151,7 +129,7 @@ pub fn write_passwords(
         encrypted_data,
     };
 
-    let path = get_passwords_path(base_dir)?;
+    let path = get_passwords_path(base_dir);
     let parent_dir = path.parent().unwrap_or(&path);
     let backup_dir = parent_dir.join(BACKUP_DIR);
 
@@ -214,16 +192,16 @@ mod tests {
         ];
 
         // Write passwords
-        write_passwords(&original_passwords, &master_password, Some(temp_dir.path())).unwrap();
+        write_passwords(&original_passwords, &master_password, temp_dir.path()).unwrap();
         assert!(test_path.exists());
 
         // Read passwords
-        let read_passwords_result = read_passwords(&master_password, Some(temp_dir.path())).unwrap();
+        let read_passwords_result = read_passwords(&master_password, temp_dir.path()).unwrap();
         assert_eq!(original_passwords, read_passwords_result);
 
         // Test reading from non-existent file (should return empty vec)
         std::fs::remove_file(&test_path).unwrap();
-        let empty_passwords = read_passwords(&master_password, Some(temp_dir.path())).unwrap();
+        let empty_passwords = read_passwords(&master_password, temp_dir.path()).unwrap();
         assert!(empty_passwords.is_empty());
     }
 
@@ -238,7 +216,7 @@ mod tests {
             description: None,
         }];
 
-        write_passwords(&passwords, &master_password, Some(temp_dir.path())).unwrap();
+        write_passwords(&passwords, &master_password, temp_dir.path()).unwrap();
 
         let tmp_path = get_test_passwords_path(temp_dir.path()).with_extension("bin.tmp");
         assert!(!tmp_path.exists(), "tmp file should be cleaned up after successful write");
@@ -256,7 +234,7 @@ mod tests {
         }];
 
         // Write the original file
-        write_passwords(&original_passwords, &master_password, Some(temp_dir.path())).unwrap();
+        write_passwords(&original_passwords, &master_password, temp_dir.path()).unwrap();
 
         // Simulate a failed write by placing a directory where the tmp file would go
         // (rename will fail, leaving the original file intact)
@@ -269,12 +247,12 @@ mod tests {
             password: "pass".to_string(),
             description: None,
         }];
-        let result = write_passwords(&new_passwords, &master_password, Some(temp_dir.path()));
+        let result = write_passwords(&new_passwords, &master_password, temp_dir.path());
         assert!(result.is_err(), "write should fail when tmp path is blocked");
 
         // Original file must still be readable and intact
         std::fs::remove_dir(&tmp_path).unwrap();
-        let recovered = read_passwords(&master_password, Some(temp_dir.path())).unwrap();
+        let recovered = read_passwords(&master_password, temp_dir.path()).unwrap();
         assert_eq!(original_passwords, recovered);
     }
 
@@ -284,7 +262,7 @@ mod tests {
         let temp_dir = tempdir().unwrap();
 
         let master_password = SecretString::from("test_master_password".to_string());
-        let passwords = read_passwords(&master_password, Some(temp_dir.path())).unwrap();
+        let passwords = read_passwords(&master_password, temp_dir.path()).unwrap();
         assert!(passwords.is_empty());
     }
 
@@ -297,7 +275,7 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let master_password = SecretString::from("test_master_password".to_string());
 
-        let warnings = write_passwords(&[make_password("site1")], &master_password, Some(temp_dir.path())).unwrap();
+        let warnings = write_passwords(&[make_password("site1")], &master_password, temp_dir.path()).unwrap();
 
         assert!(warnings.is_empty(), "no backup warnings expected on first write");
         let backup_dir = temp_dir.path().join(BACKUP_DIR);
@@ -309,8 +287,8 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let master_password = SecretString::from("test_master_password".to_string());
 
-        write_passwords(&[make_password("site1")], &master_password, Some(temp_dir.path())).unwrap();
-        let warnings = write_passwords(&[make_password("site2")], &master_password, Some(temp_dir.path())).unwrap();
+        write_passwords(&[make_password("site1")], &master_password, temp_dir.path()).unwrap();
+        let warnings = write_passwords(&[make_password("site2")], &master_password, temp_dir.path()).unwrap();
 
         assert!(warnings.is_empty(), "no warnings expected on successful backup");
         let backup_dir = temp_dir.path().join(BACKUP_DIR);
@@ -328,7 +306,7 @@ mod tests {
 
         // Write 7 times — first write has nothing to back up, writes 2-7 each create a backup
         for i in 1..=7 {
-            write_passwords(&[make_password(&format!("site{i}"))], &master_password, Some(temp_dir.path())).unwrap();
+            write_passwords(&[make_password(&format!("site{i}"))], &master_password, temp_dir.path()).unwrap();
         }
 
         let backup_dir = temp_dir.path().join(BACKUP_DIR);
@@ -347,13 +325,13 @@ mod tests {
         let master_password = SecretString::from("test_master_password".to_string());
 
         // First write to create the passwords file
-        write_passwords(&[make_password("site1")], &master_password, Some(temp_dir.path())).unwrap();
+        write_passwords(&[make_password("site1")], &master_password, temp_dir.path()).unwrap();
 
         // Block the backup dir by creating a file where the directory would be
         let backup_dir = temp_dir.path().join(BACKUP_DIR);
         fs::write(&backup_dir, b"not a directory").unwrap();
 
-        let warnings = write_passwords(&[make_password("site2")], &master_password, Some(temp_dir.path())).unwrap();
+        let warnings = write_passwords(&[make_password("site2")], &master_password, temp_dir.path()).unwrap();
 
         assert!(!warnings.is_empty(), "expected a backup warning when backup dir is blocked");
         assert!(warnings[0].contains("backup"), "warning should mention backup");

@@ -1,4 +1,4 @@
-import { invoke as tauriInvoke } from '@tauri-apps/api/tauri';
+import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 
 export class TauriInvokeError extends Error {}
 

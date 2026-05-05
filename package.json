@@ -12,10 +12,10 @@
     "test:e2e": "cd src-tauri && cargo build && cd .. && TS_NODE_PROJECT=./e2e/tsconfig.json wdio run e2e/wdio.conf.ts"
   },
   "dependencies": {
-    "@tauri-apps/api": "^1"
+    "@tauri-apps/api": "^2"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^1",
+    "@tauri-apps/cli": "^2",
     "@types/mocha": "^10.0.10",
     "@types/node": "^24.0.14",
     "@wdio/cli": "^8.46.0",
