@@ -8,6 +8,10 @@ export interface TauriInvokePassword {
   description?: string;
 }
 
+export interface SaveResult {
+  warnings: Array<string>;
+}
+
 export class ListPasswordsError extends Error {
   public static fromTauriInvokeError(tauriInvokeError: TauriInvokeError): ListPasswordsError {
     return new ListPasswordsError(tauriInvokeError.message);
@@ -38,12 +42,14 @@ export class PasswordApi {
     return result.map((password: TauriInvokePassword) => new Password(password.site, password.username, password.password, password.description));
   }
 
-  public async savePasswords(masterPassword: string, passwords: Array<Password>): Promise<void | SavePasswordsError> {
-    const result = await this.tauri.invoke<void>('save_passwords', { masterPassword, passwords });
+  public async savePasswords(masterPassword: string, passwords: Array<Password>): Promise<SaveResult | SavePasswordsError> {
+    const result = await this.tauri.invoke<SaveResult>('save_passwords', { masterPassword, passwords });
 
     if (result instanceof TauriInvokeError) {
       return SavePasswordsError.fromTauriInvokeError(result);
     }
+
+    return result;
   }
 
   public static instance(): PasswordApi {

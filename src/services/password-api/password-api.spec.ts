@@ -41,18 +41,26 @@ describe('PasswordApi', () => {
   });
 
   describe('savePasswords', () => {
-    test('should save passwords on success', async () => {
+    test('should return save result with empty warnings on success', async () => {
       const passwordsToSave: Array<PasswordMock> = [
         new PasswordMock(),
       ];
 
-      mockTauri.invoke.resolves(null);
+      mockTauri.invoke.resolves({ warnings: [] });
 
       const result = await passwordApi.savePasswords('masterPass', passwordsToSave);
 
-      assert.strictEqual(result, undefined);
+      assert.deepEqual(result, { warnings: [] });
       assert.strictEqual(mockTauri.invoke.calls.length, 1);
       assert.deepStrictEqual(mockTauri.invoke.calls[0], ['save_passwords', { masterPassword: 'masterPass', passwords: passwordsToSave }]);
+    });
+
+    test('should return save result with warnings when backup failed', async () => {
+      mockTauri.invoke.resolves({ warnings: ['Could not create backup directory: disk full'] });
+
+      const result = await passwordApi.savePasswords('masterPass', []);
+
+      assert.deepEqual(result, { warnings: ['Could not create backup directory: disk full'] });
     });
 
     test('should return SavePasswordsError on invoke error', async () => {

@@ -98,6 +98,11 @@ async function savePasswords() {
     return;
   }
 
+  if (result.warnings.length > 0) {
+    alert(`Passwords saved, but backup failed:\n\n${result.warnings.join('\n')}\n\nConsider exporting your passwords manually.`);
+    return;
+  }
+
   alert('Passwords saved successfully!');
 }
 

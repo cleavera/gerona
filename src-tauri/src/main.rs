@@ -8,7 +8,13 @@ mod storage;
 use error::{FrontendError, PasswordError};
 use password::Password;
 use secrecy::SecretString;
+use serde::Serialize;
 use std::collections::HashSet;
+
+#[derive(Serialize)]
+struct SaveResult {
+    warnings: Vec<String>,
+}
 
 #[tauri::command]
 fn list_passwords(master_password: SecretString) -> Result<Vec<Password>, FrontendError> {
@@ -19,7 +25,7 @@ fn list_passwords(master_password: SecretString) -> Result<Vec<Password>, Fronte
 fn save_passwords(
     master_password: SecretString,
     passwords: Vec<Password>,
-) -> Result<(), FrontendError> {
+) -> Result<SaveResult, FrontendError> {
     let mut unique_keys = HashSet::new();
     for p in &passwords {
         let key = (p.site.clone(), p.username.clone());
@@ -32,7 +38,8 @@ fn save_passwords(
         }
     }
 
-    storage::write_passwords(&passwords, &master_password, None).map_err(FrontendError::from)
+    let warnings = storage::write_passwords(&passwords, &master_password, None).map_err(FrontendError::from)?;
+    Ok(SaveResult { warnings })
 }
 
 fn main() {
