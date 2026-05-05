@@ -16,10 +16,17 @@ const NONCE_LEN: usize = 12; // 96 bits is standard for AES-GCM
 const BACKUP_DIR: &str = "backups";
 const BACKUP_KEEP: usize = 5;
 
+const ARGON2_M_COST: u32 = 65536; // 64 MB
+const ARGON2_T_COST: u32 = 3;
+const ARGON2_P_COST: u32 = 1;
+
 #[derive(Serialize, Deserialize)]
 struct EncryptedPasswords {
     version: u32,
     timestamp: DateTime<Utc>,
+    argon2_m_cost: u32,
+    argon2_t_cost: u32,
+    argon2_p_cost: u32,
     salt: Vec<u8>,
     nonce: Vec<u8>,
     encrypted_data: Vec<u8>,
@@ -97,6 +104,9 @@ pub fn read_passwords(
         master_password,
         &encrypted_passwords.salt,
         &encrypted_passwords.nonce,
+        encrypted_passwords.argon2_m_cost,
+        encrypted_passwords.argon2_t_cost,
+        encrypted_passwords.argon2_p_cost,
     )
 }
 
@@ -113,11 +123,14 @@ pub fn write_passwords(
     let mut nonce = [0u8; NONCE_LEN];
     OsRng.fill_bytes(&mut nonce);
 
-    let encrypted_data = encrypt_passwords(passwords, master_password, &salt, &nonce)?;
+    let encrypted_data = encrypt_passwords(passwords, master_password, &salt, &nonce, ARGON2_M_COST, ARGON2_T_COST, ARGON2_P_COST)?;
 
     let encrypted_passwords = EncryptedPasswords {
         version: 1,
         timestamp: Utc::now(),
+        argon2_m_cost: ARGON2_M_COST,
+        argon2_t_cost: ARGON2_T_COST,
+        argon2_p_cost: ARGON2_P_COST,
         salt: salt.to_vec(),
         nonce: nonce.to_vec(),
         encrypted_data,

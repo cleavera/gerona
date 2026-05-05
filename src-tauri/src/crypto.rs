@@ -7,9 +7,10 @@ use aes_gcm::{
 use argon2::{Argon2, Params};
 use secrecy::{ExposeSecret, SecretString, Zeroize};
 
-pub fn derive_key(password: &SecretString, salt: &[u8]) -> Result<[u8; 32], PasswordError> {
+pub fn derive_key(password: &SecretString, salt: &[u8], m_cost: u32, t_cost: u32, p_cost: u32) -> Result<[u8; 32], PasswordError> {
     let mut key = [0u8; 32];
-    let params = Params::new(15 * 1024, 2, 1, Some(32)).unwrap();
+    let params = Params::new(m_cost, t_cost, p_cost, Some(32))
+        .map_err(|e| PasswordError::PasswordHash(e.into()))?;
     Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params)
         .hash_password_into(password.expose_secret().as_bytes(), salt, &mut key)
         .map_err(|e| PasswordError::PasswordHash(e.into()))?;
@@ -21,8 +22,11 @@ pub fn encrypt_passwords(
     master_password: &SecretString,
     salt: &[u8],
     nonce: &[u8],
+    m_cost: u32,
+    t_cost: u32,
+    p_cost: u32,
 ) -> Result<Vec<u8>, PasswordError> {
-    let mut key = derive_key(master_password, salt)?;
+    let mut key = derive_key(master_password, salt, m_cost, t_cost, p_cost)?;
     let cipher = Aes256Gcm::new(&key.into());
     key.zeroize();
 
@@ -39,8 +43,11 @@ pub fn decrypt_passwords(
     master_password: &SecretString,
     salt: &[u8],
     nonce: &[u8],
+    m_cost: u32,
+    t_cost: u32,
+    p_cost: u32,
 ) -> Result<Vec<Password>, PasswordError> {
-    let mut key = derive_key(master_password, salt)?;
+    let mut key = derive_key(master_password, salt, m_cost, t_cost, p_cost)?;
     let cipher = Aes256Gcm::new(&key.into());
     key.zeroize();
 
@@ -61,6 +68,10 @@ mod tests {
 
     const SALT_LEN: usize = 16;
     const NONCE_LEN: usize = 12;
+    // Use minimal params in tests for speed — correctness not strength is being tested
+    const M_COST: u32 = 8;
+    const T_COST: u32 = 1;
+    const P_COST: u32 = 1;
 
     fn generate_random_bytes(len: usize) -> Vec<u8> {
         let mut bytes = vec![0u8; len];
@@ -73,8 +84,8 @@ mod tests {
         let master_password = SecretString::from("test_master_password".to_string());
         let salt = generate_random_bytes(SALT_LEN);
 
-        let key1 = derive_key(&master_password, &salt).unwrap();
-        let key2 = derive_key(&master_password, &salt).unwrap();
+        let key1 = derive_key(&master_password, &salt, M_COST, T_COST, P_COST).unwrap();
+        let key2 = derive_key(&master_password, &salt, M_COST, T_COST, P_COST).unwrap();
 
         assert_eq!(key1, key2);
     }
@@ -105,6 +116,7 @@ mod tests {
             &master_password,
             &salt,
             &nonce,
+            M_COST, T_COST, P_COST,
         )
         .unwrap();
 
@@ -113,6 +125,7 @@ mod tests {
             &master_password,
             &salt,
             &nonce,
+            M_COST, T_COST, P_COST,
         )
         .unwrap();
 
@@ -140,6 +153,7 @@ mod tests {
             &master_password,
             &salt,
             &nonce,
+            M_COST, T_COST, P_COST,
         )
         .unwrap();
 
@@ -148,6 +162,7 @@ mod tests {
             &wrong_password,
             &salt,
             &nonce,
+            M_COST, T_COST, P_COST,
         );
 
         assert!(result.is_err());
@@ -175,6 +190,7 @@ mod tests {
             &master_password,
             &salt,
             &nonce,
+            M_COST, T_COST, P_COST,
         )
         .unwrap();
 
@@ -183,6 +199,7 @@ mod tests {
             &master_password,
             &salt,
             &wrong_nonce,
+            M_COST, T_COST, P_COST,
         );
 
         assert!(result.is_err());
@@ -210,6 +227,7 @@ mod tests {
             &master_password,
             &salt,
             &nonce1,
+            M_COST, T_COST, P_COST,
         )
         .unwrap();
 
@@ -218,6 +236,7 @@ mod tests {
             &master_password,
             &salt,
             &nonce2,
+            M_COST, T_COST, P_COST,
         )
         .unwrap();
 
