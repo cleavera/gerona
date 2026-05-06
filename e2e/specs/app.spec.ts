@@ -2,6 +2,10 @@
 // desktop app e2e suite where restarting between each test is expensive.
 // Suite 1 (first session) must complete before Suite 2 (after reload).
 
+import type { UnlockForm } from '../../src/components/unlock-form/unlock-form';
+import type { PasswordList } from '../../src/components/password-list/password-list';
+import type { PasswordEntry } from '../../src/components/password-entry/password-entry';
+
 const MASTER_PASSWORD = 'correct-horse-battery-staple';
 const WRONG_PASSWORD = 'this-is-the-wrong-password';
 
@@ -28,40 +32,33 @@ async function waitForAlert(timeout = 15000): Promise<string> {
 
 async function unlock(password: string): Promise<void> {
     await browser.execute((p: string) => {
-        const form = document.querySelector('unlock-form') as any;
+        const form = document.querySelector('unlock-form') as UnlockForm;
         form.setPassword(p);
         form.submit();
     }, password);
 }
 
 async function addPassword(site: string, username: string, password: string, description = ''): Promise<void> {
-    // Dispatch the password-added event directly — avoids nested shadow DOM access
-    // and matches exactly what password-add does internally.
     await browser.execute((s: string, u: string, p: string, d: string) => {
-        const add = document.querySelector('password-add')!;
-        add.dispatchEvent(new CustomEvent('password-added', {
-            bubbles: true,
-            composed: true,
-            detail: { site: s, username: u, password: p, description: d },
-        }));
+        const list = document.querySelector('password-list') as PasswordList;
+        list.addEntry(s, u, p, d);
     }, site, username, password, description);
 }
 
 async function getPasswordEntries(): Promise<Array<{ site: string; username: string }>> {
-    return browser.execute(() =>
-        Array.from(document.querySelectorAll('password-entry'))
-            .map(entry => ({
-                site: (entry as HTMLElement).dataset.site ?? '',
-                username: (entry as HTMLElement).dataset.username ?? '',
-            }))
-            .filter(e => e.site !== '')
-    );
+    return browser.execute(() => {
+        const list = document.querySelector('password-list') as PasswordList;
+        return list.getEntries().map((entry: PasswordEntry) => ({
+            site: entry.dataset.site ?? '',
+            username: entry.dataset.username ?? '',
+        })).filter((e: { site: string }) => e.site !== '');
+    });
 }
 
 async function deletePasswordAt(index: number): Promise<void> {
-    // Dispatch the delete event directly — same as what the shadow DOM button does
     await browser.execute((i: number) => {
-        const entry = document.querySelector(`password-entry[data-index="${i}"]`) as HTMLElement;
+        const list = document.querySelector('password-list') as PasswordList;
+        const entry = list.getEntries().find((el: PasswordEntry) => el.dataset.index === String(i));
         if (!entry) throw new Error(`No password-entry with data-index="${i}"`);
         entry.dispatchEvent(new CustomEvent('delete', { bubbles: true, composed: true }));
     }, index);
@@ -101,7 +98,7 @@ describe('Gerona password manager', () => {
         });
 
         it('saves passwords with a success message', async () => {
-            await browser.execute(() => (document.getElementById('save-passwords') as HTMLButtonElement).click());
+            await browser.execute(() => (document.querySelector('password-list') as PasswordList).save());
             const alertText = await waitForAlert();
             expect(alertText).toContain('successfully');
         });

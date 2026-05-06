@@ -49,6 +49,12 @@ export class PasswordAdd extends HTMLElement {
         shadow.appendChild(row);
     }
 
+    setSite(value: string) { this.siteInput.value = value; }
+    setUsername(value: string) { this.usernameInput.value = value; }
+    setPassword(value: string) { this.passwordInput.value = value; }
+    setDescription(value: string) { this.descriptionInput.value = value; }
+    submit() { this.addPassword(); }
+
     private addPassword() {
         const newPassword = new Password(
             this.siteInput.value,
