@@ -8,6 +8,6 @@ const passwordList = document.querySelector('password-list') as PasswordList;
 
 unlockForm.addEventListener('unlock', (event: Event) => {
     const { detail: masterPassword } = event as CustomEvent<string>;
-    passwordList.masterPassword = masterPassword;
+    passwordList.setMasterPassword(masterPassword);
     passwordList.load();
 });

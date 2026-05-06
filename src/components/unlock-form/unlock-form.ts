@@ -41,13 +41,11 @@ export class UnlockForm extends HTMLElement {
         shadow.appendChild(row);
     }
 
-    /** Set the master password value — used by e2e tests */
-    setPassword(password: string) {
+    public setPassword(password: string): void {
         this.passwordInput.value = password;
     }
 
-    /** Fire the unlock event — used by e2e tests */
-    submit() {
+    public submit(): void {
         this.dispatchEvent(new CustomEvent('unlock', {
             detail: this.passwordInput.value,
             bubbles: true,

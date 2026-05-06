@@ -49,13 +49,13 @@ export class PasswordAdd extends HTMLElement {
         shadow.appendChild(row);
     }
 
-    setSite(value: string) { this.siteInput.value = value; }
-    setUsername(value: string) { this.usernameInput.value = value; }
-    setPassword(value: string) { this.passwordInput.value = value; }
-    setDescription(value: string) { this.descriptionInput.value = value; }
-    submit() { this.addPassword(); }
+    public setSite(value: string): void { this.siteInput.value = value; }
+    public setUsername(value: string): void { this.usernameInput.value = value; }
+    public setPassword(value: string): void { this.passwordInput.value = value; }
+    public setDescription(value: string): void { this.descriptionInput.value = value; }
+    public submit(): void { this.addPassword(); }
 
-    private addPassword() {
+    private addPassword(): void {
         const newPassword = new Password(
             this.siteInput.value,
             this.usernameInput.value,

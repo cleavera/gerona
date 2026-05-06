@@ -1,6 +1,7 @@
 import { Password } from '../../classes/password/password.js';
 import { PasswordApi } from '../../services/password-api/password-api.js';
-import { PasswordEntry } from '../password-entry/password-entry.js';
+import '../password-entry/password-entry.js';
+import type { PasswordEntry } from '../password-entry/password-entry.js';
 import type { PasswordAdd } from '../password-add/password-add.js';
 import '../password-add/password-add.js';
 import '../gerona-button/gerona-button.js';
@@ -15,7 +16,7 @@ export class PasswordList extends HTMLElement {
         this.shadow = this.attachShadow({ mode: 'open' });
     }
 
-    connectedCallback() {
+    public connectedCallback(): void {
         this.shadow.innerHTML = `
             <h2>Passwords</h2>
             <ul id="passwords-list"></ul>
@@ -41,11 +42,11 @@ export class PasswordList extends HTMLElement {
         this.shadow.querySelector('#save-passwords')!.addEventListener('click', () => this.savePasswords());
     }
 
-    getEntries(): PasswordEntry[] {
+    public getEntries(): PasswordEntry[] {
         return Array.from(this.shadow.querySelectorAll('password-entry'));
     }
 
-    addEntry(site: string, username: string, password: string, description: string) {
+    public addEntry(site: string, username: string, password: string, description: string): void {
         const form = this.shadow.querySelector('password-add') as PasswordAdd;
         form.setSite(site);
         form.setUsername(username);
@@ -54,11 +55,11 @@ export class PasswordList extends HTMLElement {
         form.submit();
     }
 
-    set masterPassword(p: string) {
+    public setMasterPassword(p: string): void {
         this.#masterPassword = p;
     }
 
-    async load() {
+    public async load(): Promise<void> {
         const result = await PasswordApi.instance().listPasswords(this.#masterPassword);
         if (result instanceof Error) {
             alert(`Error loading passwords: ${result.message}`);
@@ -69,13 +70,14 @@ export class PasswordList extends HTMLElement {
         this.classList.remove('hidden');
     }
 
-    private renderPasswords() {
+    private renderPasswords(): void {
         const list = this.shadow.querySelector<HTMLUListElement>('#passwords-list')!;
         list.innerHTML = '';
+
         this.passwords.forEach((password, index) => {
             const li = document.createElement('li');
             const entry = document.createElement('password-entry') as PasswordEntry;
-            entry.password = password;
+            entry.setPassword(password);
             entry.dataset.index = index.toString();
             entry.dataset.site = password.site;
             entry.dataset.username = password.username;
@@ -84,20 +86,23 @@ export class PasswordList extends HTMLElement {
         });
     }
 
-    async save() {
+    public async save(): Promise<void> {
         return this.savePasswords();
     }
 
-    private async savePasswords() {
+    private async savePasswords(): Promise<void> {
         const result = await PasswordApi.instance().savePasswords(this.#masterPassword, this.passwords);
+
         if (result instanceof Error) {
             alert(`Error saving passwords: ${result.message}`);
             return;
         }
+
         if (result.warnings.length > 0) {
             alert(`Passwords saved, but backup failed:\n\n${result.warnings.join('\n')}\n\nConsider exporting your passwords manually.`);
             return;
         }
+
         alert('Passwords saved successfully!');
     }
 }

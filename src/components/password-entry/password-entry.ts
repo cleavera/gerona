@@ -48,7 +48,7 @@ export class PasswordEntry extends HTMLElement {
         shadow.appendChild(deleteBtn);
     }
 
-    set password(password: Password) {
+    public setPassword(password: Password): void {
         const shadow = this.shadowRoot!;
         shadow.querySelector('.site')!.textContent = password.site;
         shadow.querySelector('.username')!.textContent = password.username;

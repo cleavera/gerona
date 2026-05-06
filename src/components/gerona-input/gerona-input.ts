@@ -41,17 +41,17 @@ export class GeronaInput extends HTMLElement {
         shadow.appendChild(this.inputEl);
     }
 
-    attributeChangedCallback(name: string, _oldValue: string, newValue: string) {
+    public attributeChangedCallback(name: string, _oldValue: string, newValue: string): void {
         if (!this.inputEl) return;
         if (name === 'type') this.inputEl.type = newValue;
         if (name === 'placeholder') this.inputEl.placeholder = newValue;
     }
 
-    get value(): string {
+    public get value(): string {
         return this.inputEl?.value ?? '';
     }
 
-    set value(v: string) {
+    public set value(v: string) {
         if (this.inputEl) this.inputEl.value = v;
     }
 }
