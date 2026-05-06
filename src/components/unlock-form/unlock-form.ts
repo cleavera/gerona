@@ -1,5 +1,3 @@
-import '../gerona-input/gerona-input.js';
-import '../gerona-button/gerona-button.js';
 import type { GeronaInput } from '../gerona-input/gerona-input.js';
 
 export class UnlockForm extends HTMLElement {
@@ -54,4 +52,3 @@ export class UnlockForm extends HTMLElement {
     }
 }
 
-customElements.define('unlock-form', UnlockForm);

@@ -1,6 +1,4 @@
 import { Password } from '../../classes/password/password.js';
-import '../gerona-input/gerona-input.js';
-import '../gerona-button/gerona-button.js';
 import type { GeronaInput } from '../gerona-input/gerona-input.js';
 
 export class PasswordAdd extends HTMLElement {
@@ -81,4 +79,3 @@ export class PasswordAdd extends HTMLElement {
     }
 }
 
-customElements.define('password-add', PasswordAdd);

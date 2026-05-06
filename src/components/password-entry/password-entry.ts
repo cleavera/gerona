@@ -1,5 +1,4 @@
 import { Password } from '../../classes/password/password.js';
-import '../gerona-button/gerona-button.js';
 
 export class PasswordEntry extends HTMLElement {
     constructor() {
@@ -57,4 +56,3 @@ export class PasswordEntry extends HTMLElement {
     }
 }
 
-customElements.define('password-entry', PasswordEntry);

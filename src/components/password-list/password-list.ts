@@ -1,10 +1,7 @@
 import { Password } from '../../classes/password/password.js';
 import { PasswordApi } from '../../services/password-api/password-api.js';
-import '../password-entry/password-entry.js';
 import type { PasswordEntry } from '../password-entry/password-entry.js';
 import type { PasswordAdd } from '../password-add/password-add.js';
-import '../password-add/password-add.js';
-import '../gerona-button/gerona-button.js';
 
 export class PasswordList extends HTMLElement {
     private passwords: Password[] = [];
@@ -107,4 +104,3 @@ export class PasswordList extends HTMLElement {
     }
 }
 
-customElements.define('password-list', PasswordList);

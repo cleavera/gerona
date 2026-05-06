@@ -34,4 +34,3 @@ export class GeronaButton extends HTMLElement {
     }
 }
 
-customElements.define('gerona-button', GeronaButton);

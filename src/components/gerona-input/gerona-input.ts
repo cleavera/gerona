@@ -56,4 +56,3 @@ export class GeronaInput extends HTMLElement {
     }
 }
 
-customElements.define('gerona-input', GeronaInput);
