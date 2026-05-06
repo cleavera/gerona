@@ -1,5 +1,6 @@
 import { Password } from '../../classes/password/password.js';
 import { PasswordApi } from '../../services/password-api/password-api.js';
+import { AppNotification } from '../../classes/app-notification/app-notification.js';
 import type { PasswordEntry } from '../password-entry/password-entry.js';
 import type { PasswordAdd } from '../password-add/password-add.js';
 
@@ -59,7 +60,7 @@ export class PasswordList extends HTMLElement {
     public async load(): Promise<void> {
         const result = await PasswordApi.instance().listPasswords(this.#masterPassword);
         if (result instanceof Error) {
-            alert(`Error loading passwords: ${result.message}`);
+            this.dispatchEvent(AppNotification.error(`Error loading passwords: ${result.message}`));
             return;
         }
         this.passwords = result;
@@ -91,16 +92,16 @@ export class PasswordList extends HTMLElement {
         const result = await PasswordApi.instance().savePasswords(this.#masterPassword, this.passwords);
 
         if (result instanceof Error) {
-            alert(`Error saving passwords: ${result.message}`);
+            this.dispatchEvent(AppNotification.error(`Error saving passwords: ${result.message}`));
             return;
         }
 
         if (result.warnings.length > 0) {
-            alert(`Passwords saved, but backup failed:\n\n${result.warnings.join('\n')}\n\nConsider exporting your passwords manually.`);
+            this.dispatchEvent(AppNotification.warning(`Passwords saved, but backup failed:\n\n${result.warnings.join('\n')}\n\nConsider exporting your passwords manually.`));
             return;
         }
 
-        alert('Passwords saved successfully!');
+        this.dispatchEvent(AppNotification.success('Passwords saved successfully!'));
     }
 }
 

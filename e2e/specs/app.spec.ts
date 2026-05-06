@@ -5,28 +5,27 @@
 import type { UnlockForm } from '../../src/components/unlock-form/unlock-form';
 import type { PasswordList } from '../../src/components/password-list/password-list';
 import type { PasswordEntry } from '../../src/components/password-entry/password-entry';
+import type { GeronaNotifications } from '../../src/components/gerona-notifications/gerona-notifications';
+import type { GeronaNotification } from '../../src/components/gerona-notification/gerona-notification';
 
 const MASTER_PASSWORD = 'correct-horse-battery-staple';
 const WRONG_PASSWORD = 'this-is-the-wrong-password';
 
-// Override window.alert so we can read messages without WebDriver alert APIs
-// (WebKitGTK's alert() is not accessible via browser.getAlertText).
-async function setupAlertCapture(): Promise<void> {
-    await browser.execute(() => {
-        (window as any).__pendingAlert = null;
-        window.alert = (msg: string) => { (window as any).__pendingAlert = msg; };
-    });
-}
-
-async function waitForAlert(timeout = 15000): Promise<string> {
+async function waitForNotification(timeout = 15000): Promise<{ message: string; type: string }> {
     await browser.waitUntil(
-        () => browser.execute(() => (window as any).__pendingAlert !== null),
-        { timeout, interval: 200, timeoutMsg: 'Timed out waiting for alert dialog' },
+        () => browser.execute(() => {
+            const notifications = document.querySelector('gerona-notifications') as GeronaNotifications;
+            return notifications.getNotifications().length > 0;
+        }),
+        { timeout, interval: 200, timeoutMsg: 'Timed out waiting for notification' },
     );
     return browser.execute(() => {
-        const msg = (window as any).__pendingAlert as string;
-        (window as any).__pendingAlert = null;
-        return msg;
+        const notifications = document.querySelector('gerona-notifications') as GeronaNotifications;
+        const [first] = notifications.getNotifications();
+        const message = first.getMessage();
+        const type = first.getType();
+        first.dismiss();
+        return { message, type };
     });
 }
 
@@ -69,7 +68,6 @@ describe('Gerona password manager', () => {
     before(async () => {
         // Wait for the Tauri app window to fully load before any test runs
         await $('unlock-form').waitForExist({ timeout: 15000 });
-        await setupAlertCapture();
     });
 
     describe('first session (empty store)', () => {
@@ -99,8 +97,9 @@ describe('Gerona password manager', () => {
 
         it('saves passwords with a success message', async () => {
             await browser.execute(() => (document.querySelector('password-list') as PasswordList).save());
-            const alertText = await waitForAlert();
-            expect(alertText).toContain('successfully');
+            const { message, type } = await waitForNotification();
+            expect(type).toBe('success');
+            expect(message).toContain('successfully');
         });
     });
 
@@ -108,13 +107,13 @@ describe('Gerona password manager', () => {
         before(async () => {
             await browser.refresh();
             await $('unlock-form').waitForExist({ timeout: 15000 });
-            await setupAlertCapture();
         });
 
         it('rejects a wrong master password', async () => {
             await unlock(WRONG_PASSWORD);
-            const alertText = await waitForAlert();
-            expect(alertText).toContain('Error');
+            const { message, type } = await waitForNotification();
+            expect(type).toBe('error');
+            expect(message).toContain('Error');
             const isHidden = await browser.execute(() => document.querySelector('password-list')?.classList.contains('hidden'));
             expect(isHidden).toBe(true);
         });

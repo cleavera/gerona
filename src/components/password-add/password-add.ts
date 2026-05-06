@@ -1,4 +1,5 @@
 import { Password } from '../../classes/password/password.js';
+import { AppNotification } from '../../classes/app-notification/app-notification.js';
 import type { GeronaInput } from '../gerona-input/gerona-input.js';
 
 export class PasswordAdd extends HTMLElement {
@@ -62,7 +63,7 @@ export class PasswordAdd extends HTMLElement {
         );
 
         if (!newPassword.site || !newPassword.username || !newPassword.password) {
-            alert('Site, username, and password are required.');
+            this.dispatchEvent(AppNotification.error('Site, username, and password are required.'));
             return;
         }
 
