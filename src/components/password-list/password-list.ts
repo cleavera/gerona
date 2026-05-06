@@ -7,7 +7,7 @@ import '../gerona-button/gerona-button.js';
 
 export class PasswordList extends HTMLElement {
     private passwords: Password[] = [];
-    private _masterPassword = '';
+    #masterPassword = '';
     private shadow: ShadowRoot;
 
     constructor() {
@@ -55,11 +55,11 @@ export class PasswordList extends HTMLElement {
     }
 
     set masterPassword(p: string) {
-        this._masterPassword = p;
+        this.#masterPassword = p;
     }
 
     async load() {
-        const result = await PasswordApi.instance().listPasswords(this._masterPassword);
+        const result = await PasswordApi.instance().listPasswords(this.#masterPassword);
         if (result instanceof Error) {
             alert(`Error loading passwords: ${result.message}`);
             return;
@@ -89,7 +89,7 @@ export class PasswordList extends HTMLElement {
     }
 
     private async savePasswords() {
-        const result = await PasswordApi.instance().savePasswords(this._masterPassword, this.passwords);
+        const result = await PasswordApi.instance().savePasswords(this.#masterPassword, this.passwords);
         if (result instanceof Error) {
             alert(`Error saving passwords: ${result.message}`);
             return;
