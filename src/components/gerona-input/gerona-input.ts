@@ -1,5 +1,5 @@
 export class GeronaInput extends HTMLElement {
-    private inputEl!: HTMLInputElement;
+    #inputEl!: HTMLInputElement;
 
     static get observedAttributes() {
         return ['type', 'placeholder', 'label'];
@@ -25,34 +25,34 @@ export class GeronaInput extends HTMLElement {
             }
         `;
 
-        this.inputEl = document.createElement('input');
-        this.inputEl.type = this.getAttribute('type') ?? 'text';
-        this.inputEl.placeholder = this.getAttribute('placeholder') ?? '';
+        this.#inputEl = document.createElement('input');
+        this.#inputEl.type = this.getAttribute('type') ?? 'text';
+        this.#inputEl.placeholder = this.getAttribute('placeholder') ?? '';
 
-        this.inputEl.addEventListener('input', () => {
+        this.#inputEl.addEventListener('input', () => {
             this.dispatchEvent(new CustomEvent('change', {
-                detail: this.inputEl.value,
+                detail: this.#inputEl.value,
                 bubbles: true,
                 composed: true,
             }));
         });
 
         shadow.appendChild(style);
-        shadow.appendChild(this.inputEl);
+        shadow.appendChild(this.#inputEl);
     }
 
     public attributeChangedCallback(name: string, _oldValue: string, newValue: string): void {
-        if (!this.inputEl) return;
-        if (name === 'type') this.inputEl.type = newValue;
-        if (name === 'placeholder') this.inputEl.placeholder = newValue;
+        if (!this.#inputEl) return;
+        if (name === 'type') this.#inputEl.type = newValue;
+        if (name === 'placeholder') this.#inputEl.placeholder = newValue;
     }
 
     public get value(): string {
-        return this.inputEl?.value ?? '';
+        return this.#inputEl?.value ?? '';
     }
 
     public set value(v: string) {
-        if (this.inputEl) this.inputEl.value = v;
+        if (this.#inputEl) this.#inputEl.value = v;
     }
 }
 

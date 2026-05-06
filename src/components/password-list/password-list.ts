@@ -5,17 +5,17 @@ import type { PasswordEntry } from '../password-entry/password-entry.js';
 import type { PasswordAdd } from '../password-add/password-add.js';
 
 export class PasswordList extends HTMLElement {
-    private passwords: Password[] = [];
+    #passwords: Password[] = [];
     #masterPassword = '';
-    private shadow: ShadowRoot;
+    #shadow: ShadowRoot;
 
     constructor() {
         super();
-        this.shadow = this.attachShadow({ mode: 'open' });
+        this.#shadow = this.attachShadow({ mode: 'open' });
     }
 
     public connectedCallback(): void {
-        this.shadow.innerHTML = `
+        this.#shadow.innerHTML = `
             <h2>Passwords</h2>
             <ul id="passwords-list"></ul>
             <password-add></password-add>
@@ -24,28 +24,28 @@ export class PasswordList extends HTMLElement {
             </div>
         `;
 
-        this.shadow.querySelector('password-add')!.addEventListener('password-added', (e: Event) => {
+        this.#shadow.querySelector('password-add')!.addEventListener('password-added', (e: Event) => {
             const { detail } = e as CustomEvent<Password>;
-            this.passwords.push(detail);
-            this.renderPasswords();
+            this.#passwords.push(detail);
+            this.#renderPasswords();
         });
 
-        this.shadow.querySelector('#passwords-list')!.addEventListener('delete', (e: Event) => {
+        this.#shadow.querySelector('#passwords-list')!.addEventListener('delete', (e: Event) => {
             const target = e.target as HTMLElement;
             const index = parseInt(target.dataset.index!, 10);
-            this.passwords.splice(index, 1);
-            this.renderPasswords();
+            this.#passwords.splice(index, 1);
+            this.#renderPasswords();
         });
 
-        this.shadow.querySelector('#save-passwords')!.addEventListener('click', () => this.savePasswords());
+        this.#shadow.querySelector('#save-passwords')!.addEventListener('click', () => this.#savePasswords());
     }
 
     public getEntries(): PasswordEntry[] {
-        return Array.from(this.shadow.querySelectorAll('password-entry'));
+        return Array.from(this.#shadow.querySelectorAll('password-entry'));
     }
 
     public addEntry(site: string, username: string, password: string, description: string): void {
-        const form = this.shadow.querySelector('password-add') as PasswordAdd;
+        const form = this.#shadow.querySelector('password-add') as PasswordAdd;
         form.setSite(site);
         form.setUsername(username);
         form.setPassword(password);
@@ -63,16 +63,16 @@ export class PasswordList extends HTMLElement {
             this.dispatchEvent(AppNotification.error(`Error loading passwords: ${result.message}`));
             return;
         }
-        this.passwords = result;
-        this.renderPasswords();
+        this.#passwords = result;
+        this.#renderPasswords();
         this.classList.remove('hidden');
     }
 
-    private renderPasswords(): void {
-        const list = this.shadow.querySelector<HTMLUListElement>('#passwords-list')!;
+    #renderPasswords(): void {
+        const list = this.#shadow.querySelector<HTMLUListElement>('#passwords-list')!;
         list.innerHTML = '';
 
-        this.passwords.forEach((password, index) => {
+        this.#passwords.forEach((password, index) => {
             const li = document.createElement('li');
             const entry = document.createElement('password-entry') as PasswordEntry;
             entry.setPassword(password);
@@ -85,11 +85,11 @@ export class PasswordList extends HTMLElement {
     }
 
     public async save(): Promise<void> {
-        return this.savePasswords();
+        return this.#savePasswords();
     }
 
-    private async savePasswords(): Promise<void> {
-        const result = await PasswordApi.instance().savePasswords(this.#masterPassword, this.passwords);
+    async #savePasswords(): Promise<void> {
+        const result = await PasswordApi.instance().savePasswords(this.#masterPassword, this.#passwords);
 
         if (result instanceof Error) {
             this.dispatchEvent(AppNotification.error(`Error saving passwords: ${result.message}`));

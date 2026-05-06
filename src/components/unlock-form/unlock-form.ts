@@ -1,7 +1,7 @@
 import type { GeronaInput } from '../gerona-input/gerona-input.js';
 
 export class UnlockForm extends HTMLElement {
-    private passwordInput!: GeronaInput;
+    #passwordInput!: GeronaInput;
 
     constructor() {
         super();
@@ -19,20 +19,20 @@ export class UnlockForm extends HTMLElement {
         const row = document.createElement('div');
         row.className = 'row';
 
-        this.passwordInput = document.createElement('gerona-input') as GeronaInput;
-        this.passwordInput.setAttribute('type', 'password');
-        this.passwordInput.setAttribute('placeholder', 'Master password');
+        this.#passwordInput = document.createElement('gerona-input') as GeronaInput;
+        this.#passwordInput.setAttribute('type', 'password');
+        this.#passwordInput.setAttribute('placeholder', 'Master password');
 
         const loadBtn = document.createElement('gerona-button');
         loadBtn.textContent = 'Load';
         loadBtn.setAttribute('id', 'load-passwords');
         loadBtn.addEventListener('click', () => this.submit());
 
-        this.passwordInput.addEventListener('keydown', (e: Event) => {
+        this.#passwordInput.addEventListener('keydown', (e: Event) => {
             if ((e as KeyboardEvent).key === 'Enter') this.submit();
         });
 
-        row.appendChild(this.passwordInput);
+        row.appendChild(this.#passwordInput);
         row.appendChild(loadBtn);
 
         shadow.appendChild(style);
@@ -40,12 +40,12 @@ export class UnlockForm extends HTMLElement {
     }
 
     public setPassword(password: string): void {
-        this.passwordInput.value = password;
+        this.#passwordInput.value = password;
     }
 
     public submit(): void {
         this.dispatchEvent(new CustomEvent('unlock', {
-            detail: this.passwordInput.value,
+            detail: this.#passwordInput.value,
             bubbles: true,
             composed: true,
         }));

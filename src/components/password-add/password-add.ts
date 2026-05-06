@@ -3,10 +3,10 @@ import { AppNotification } from '../../classes/app-notification/app-notification
 import type { GeronaInput } from '../gerona-input/gerona-input.js';
 
 export class PasswordAdd extends HTMLElement {
-    private siteInput!: GeronaInput;
-    private usernameInput!: GeronaInput;
-    private passwordInput!: GeronaInput;
-    private descriptionInput!: GeronaInput;
+    #siteInput!: GeronaInput;
+    #usernameInput!: GeronaInput;
+    #passwordInput!: GeronaInput;
+    #descriptionInput!: GeronaInput;
 
     constructor() {
         super();
@@ -33,33 +33,33 @@ export class PasswordAdd extends HTMLElement {
             return input;
         };
 
-        this.siteInput = makeInput('text', 'Site');
-        this.usernameInput = makeInput('text', 'Username');
-        this.passwordInput = makeInput('password', 'Password');
-        this.descriptionInput = makeInput('text', 'Description');
+        this.#siteInput = makeInput('text', 'Site');
+        this.#usernameInput = makeInput('text', 'Username');
+        this.#passwordInput = makeInput('password', 'Password');
+        this.#descriptionInput = makeInput('text', 'Description');
 
         const addBtn = document.createElement('gerona-button');
         addBtn.textContent = 'Add';
-        addBtn.addEventListener('click', () => this.addPassword());
+        addBtn.addEventListener('click', () => this.#addPassword());
 
-        row.append(this.siteInput, this.usernameInput, this.passwordInput, this.descriptionInput, addBtn);
+        row.append(this.#siteInput, this.#usernameInput, this.#passwordInput, this.#descriptionInput, addBtn);
 
         shadow.appendChild(style);
         shadow.appendChild(row);
     }
 
-    public setSite(value: string): void { this.siteInput.value = value; }
-    public setUsername(value: string): void { this.usernameInput.value = value; }
-    public setPassword(value: string): void { this.passwordInput.value = value; }
-    public setDescription(value: string): void { this.descriptionInput.value = value; }
-    public submit(): void { this.addPassword(); }
+    public setSite(value: string): void { this.#siteInput.value = value; }
+    public setUsername(value: string): void { this.#usernameInput.value = value; }
+    public setPassword(value: string): void { this.#passwordInput.value = value; }
+    public setDescription(value: string): void { this.#descriptionInput.value = value; }
+    public submit(): void { this.#addPassword(); }
 
-    private addPassword(): void {
+    #addPassword(): void {
         const newPassword = new Password(
-            this.siteInput.value,
-            this.usernameInput.value,
-            this.passwordInput.value,
-            this.descriptionInput.value || null,
+            this.#siteInput.value,
+            this.#usernameInput.value,
+            this.#passwordInput.value,
+            this.#descriptionInput.value || null,
         );
 
         if (!newPassword.site || !newPassword.username || !newPassword.password) {
@@ -73,10 +73,10 @@ export class PasswordAdd extends HTMLElement {
             composed: true,
         }));
 
-        this.siteInput.value = '';
-        this.usernameInput.value = '';
-        this.passwordInput.value = '';
-        this.descriptionInput.value = '';
+        this.#siteInput.value = '';
+        this.#usernameInput.value = '';
+        this.#passwordInput.value = '';
+        this.#descriptionInput.value = '';
     }
 }
 

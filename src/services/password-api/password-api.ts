@@ -26,14 +26,14 @@ export class SavePasswordsError extends Error {
 
 export class PasswordApi {
   static #instance: PasswordApi | null = null;
-  private tauri: TauriInterlayer;
+  #tauri: TauriInterlayer;
 
   constructor(tauriInterlayer: TauriInterlayer) {
-    this.tauri = tauriInterlayer;
+    this.#tauri = tauriInterlayer;
   }
 
   public async listPasswords(masterPassword: string): Promise<Array<Password> | ListPasswordsError> {
-    const result = await this.tauri.invoke<Array<TauriInvokePassword>>('list_passwords', { masterPassword });
+    const result = await this.#tauri.invoke<Array<TauriInvokePassword>>('list_passwords', { masterPassword });
 
     if (result instanceof TauriInvokeError) {
       return ListPasswordsError.fromTauriInvokeError(result);
@@ -43,7 +43,7 @@ export class PasswordApi {
   }
 
   public async savePasswords(masterPassword: string, passwords: Array<Password>): Promise<SaveResult | SavePasswordsError> {
-    const result = await this.tauri.invoke<SaveResult>('save_passwords', { masterPassword, passwords });
+    const result = await this.#tauri.invoke<SaveResult>('save_passwords', { masterPassword, passwords });
 
     if (result instanceof TauriInvokeError) {
       return SavePasswordsError.fromTauriInvokeError(result);
