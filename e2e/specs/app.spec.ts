@@ -2,6 +2,7 @@
 // desktop app e2e suite where restarting between each test is expensive.
 // Suite 1 (first session) must complete before Suite 2 (after reload).
 
+import type { GeronaApp } from '../../src/components/gerona-app/gerona-app';
 import type { UnlockForm } from '../../src/components/unlock-form/unlock-form';
 import type { PasswordList } from '../../src/components/password-list/password-list';
 import type { PasswordEntry } from '../../src/components/password-entry/password-entry';
@@ -31,7 +32,8 @@ async function waitForNotification(timeout = 15000): Promise<{ message: string; 
 
 async function unlock(password: string): Promise<void> {
     await browser.execute((p: string) => {
-        const form = document.querySelector('unlock-form') as UnlockForm;
+        const app = document.querySelector('gerona-app') as GeronaApp;
+        const form = app.getUnlockForm() as UnlockForm;
         form.setPassword(p);
         form.submit();
     }, password);
@@ -39,14 +41,16 @@ async function unlock(password: string): Promise<void> {
 
 async function addPassword(site: string, username: string, password: string, description = ''): Promise<void> {
     await browser.execute((s: string, u: string, p: string, d: string) => {
-        const list = document.querySelector('password-list') as PasswordList;
+        const app = document.querySelector('gerona-app') as GeronaApp;
+        const list = app.getPasswordList() as PasswordList;
         list.addEntry(s, u, p, d);
     }, site, username, password, description);
 }
 
 async function getPasswordEntries(): Promise<Array<{ site: string; username: string }>> {
     return browser.execute(() => {
-        const list = document.querySelector('password-list') as PasswordList;
+        const app = document.querySelector('gerona-app') as GeronaApp;
+        const list = app.getPasswordList() as PasswordList;
         return list.getEntries().map((entry: PasswordEntry) => ({
             site: entry.dataset.site ?? '',
             username: entry.dataset.username ?? '',
@@ -56,7 +60,8 @@ async function getPasswordEntries(): Promise<Array<{ site: string; username: str
 
 async function deletePasswordAt(index: number): Promise<void> {
     await browser.execute((i: number) => {
-        const list = document.querySelector('password-list') as PasswordList;
+        const app = document.querySelector('gerona-app') as GeronaApp;
+        const list = app.getPasswordList() as PasswordList;
         const entry = list.getEntries().find((el: PasswordEntry) => el.dataset.index === String(i));
         if (!entry) throw new Error(`No password-entry with data-index="${i}"`);
         entry.dispatchEvent(new CustomEvent('delete', { bubbles: true, composed: true }));
@@ -67,14 +72,14 @@ describe('Gerona password manager', () => {
 
     before(async () => {
         // Wait for the Tauri app window to fully load before any test runs
-        await $('unlock-form').waitForExist({ timeout: 15000 });
+        await $('gerona-app').waitForExist({ timeout: 15000 });
     });
 
     describe('first session (empty store)', () => {
         it('unlocks successfully with no existing data', async () => {
             await unlock(MASTER_PASSWORD);
             await browser.waitUntil(
-                () => browser.execute(() => !document.querySelector('password-list')?.classList.contains('hidden')),
+                () => browser.execute(() => (document.querySelector('gerona-app') as GeronaApp).isUnlocked()),
                 { timeout: 15000, timeoutMsg: 'password-list did not become visible after unlock' },
             );
         });
@@ -96,7 +101,10 @@ describe('Gerona password manager', () => {
         });
 
         it('saves passwords with a success message', async () => {
-            await browser.execute(() => (document.querySelector('password-list') as PasswordList).save());
+            await browser.execute(() => {
+                const app = document.querySelector('gerona-app') as GeronaApp;
+                app.getPasswordList().save();
+            });
             const { message, type } = await waitForNotification();
             expect(type).toBe('success');
             expect(message).toContain('successfully');
@@ -106,7 +114,7 @@ describe('Gerona password manager', () => {
     describe('after reload (persistence)', () => {
         before(async () => {
             await browser.refresh();
-            await $('unlock-form').waitForExist({ timeout: 15000 });
+            await $('gerona-app').waitForExist({ timeout: 15000 });
         });
 
         it('rejects a wrong master password', async () => {
@@ -114,7 +122,7 @@ describe('Gerona password manager', () => {
             const { message, type } = await waitForNotification();
             expect(type).toBe('error');
             expect(message).toContain('Error');
-            const isHidden = await browser.execute(() => document.querySelector('password-list')?.classList.contains('hidden'));
+            const isHidden = await browser.execute(() => !(document.querySelector('gerona-app') as GeronaApp).isUnlocked());
             expect(isHidden).toBe(true);
         });
 

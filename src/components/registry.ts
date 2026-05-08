@@ -1,3 +1,4 @@
+import { GeronaApp } from './gerona-app/gerona-app.js';
 import { GeronaButton } from './gerona-button/gerona-button.js';
 import { GeronaInput } from './gerona-input/gerona-input.js';
 import { GeronaNotification } from './gerona-notification/gerona-notification.js';
@@ -8,6 +9,7 @@ import { PasswordList } from './password-list/password-list.js';
 import { UnlockForm } from './unlock-form/unlock-form.js';
 
 export function registerAll(): void {
+    customElements.define('gerona-app', GeronaApp);
     customElements.define('gerona-button', GeronaButton);
     customElements.define('gerona-input', GeronaInput);
     customElements.define('gerona-notification', GeronaNotification);

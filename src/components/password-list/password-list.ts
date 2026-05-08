@@ -16,6 +16,9 @@ export class PasswordList extends HTMLElement {
 
     public connectedCallback(): void {
         this.#shadow.innerHTML = `
+            <style>
+                .row { display: flex; justify-content: center; margin-top: 1em; }
+            </style>
             <h2>Passwords</h2>
             <ul id="passwords-list"></ul>
             <password-add></password-add>
@@ -57,15 +60,15 @@ export class PasswordList extends HTMLElement {
         this.#masterPassword = p;
     }
 
-    public async load(): Promise<void> {
+    public async load(): Promise<boolean> {
         const result = await PasswordApi.instance().listPasswords(this.#masterPassword);
         if (result instanceof Error) {
             this.dispatchEvent(AppNotification.error(`Error loading passwords: ${result.message}`));
-            return;
+            return false;
         }
         this.#passwords = result;
         this.#renderPasswords();
-        this.classList.remove('hidden');
+        return true;
     }
 
     #renderPasswords(): void {
